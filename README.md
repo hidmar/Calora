@@ -11,7 +11,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/iOS-18.0+-black?style=flat-square&logo=apple" alt="iOS 18+" />
   <img src="https://img.shields.io/badge/Swift-5.0-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 5" />
-  <img src="https://img.shields.io/badge/Gemini_3.5_Flash-Google_AI-4285F4?style=flat-square&logo=google" alt="Google Gemini" />
+  <img src="https://img.shields.io/badge/AI-Google_Gemini-4285F4?style=flat-square&logo=google" alt="Google Gemini" />
   <img src="https://img.shields.io/badge/Backend-Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
   <img src="https://img.shields.io/badge/UI-SwiftUI-007AFF?style=flat-square&logo=swift&logoColor=white" alt="SwiftUI" />
 </p>
@@ -28,7 +28,7 @@
 
 | Feature | Description |
 |---|---|
-| 📸 **0.5x Ultra-Wide AI Scanner** | Instant food recognition using the ultra-wide lens. Fast vision analysis via Gemini 3.5 Flash-Lite with minimal latency (~1.5s). |
+| 📸 **0.5x Ultra-Wide AI Scanner** | Instant food recognition using the ultra-wide lens. Fast vision analysis via Gemini with minimal latency (~1.5s). |
 | 🎙️ **Voice & Quick Text** | Speak or type what you ate (e.g., *"2 scrambled eggs on sourdough with an iced latte"*) and get structured macro breakdowns. |
 | 📊 **Dynamic Macro Dashboard** | Real-time tracking of Calories, Protein, Carbs, and Fats with visual progress rings, rollover budgets, and streak tracking. |
 | 🥗 **AI Meal Suggestions** | Generates 3 balanced meal recommendations specifically calculated to fit your remaining macro budget for the day. |
@@ -43,7 +43,7 @@
 ## 🛠️ Tech Stack
 
 * **Client**: SwiftUI, AVFoundation, WidgetKit, LockedCameraCapture
-* **AI Engine**: Google Gemini API (`gemini-3.5-flash-lite` with `gemini-3.5-flash` fallback)
+* **AI Engine**: Google Gemini API (Multimodal Vision & Language)
 * **Backend & Auth**: [Supabase](https://supabase.com/) (PostgreSQL, Row Level Security, Auth)
 * **Health & Fitness**: Apple HealthKit (`HKHealthStore`)
 * **Project Generation**: [XcodeGen](https://github.com/yonaskolb/XcodeGen)
