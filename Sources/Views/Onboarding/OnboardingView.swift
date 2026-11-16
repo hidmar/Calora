@@ -69,12 +69,12 @@ struct MetricsStepView: View {
                 .bold()
                 .foregroundColor(.white)
             
-            TextField("Height (cm/in)", text: $state.height)
+            TextField("Height (cm)", text: $state.height)
                 .textFieldStyle(.roundedBorder)
                 .keyboardType(.decimalPad)
                 .padding(.horizontal)
             
-            TextField("Weight (kg/lbs)", text: $state.weight)
+            TextField("Weight (kg)", text: $state.weight)
                 .textFieldStyle(.roundedBorder)
                 .keyboardType(.decimalPad)
                 .padding(.horizontal)
@@ -110,6 +110,7 @@ struct GoalsStepView: View {
             ForEach(goals, id: \.self) { goal in
                 Button(action: {
                     state.selectedGoal = goal
+                    state.nextStep()
                 }) {
                     Text(goal)
                         .bold()
@@ -126,21 +127,6 @@ struct GoalsStepView: View {
             }
             
             Spacer()
-            
-            Button(action: {
-                if state.selectedGoal != nil {
-                    state.nextStep()
-                }
-            }) {
-                Text("Continue")
-                    .bold()
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(state.selectedGoal != nil ? Color.white : Color.gray)
-                    .foregroundColor(state.selectedGoal != nil ? .black : .white)
-                    .cornerRadius(10)
-            }
-            .disabled(state.selectedGoal == nil)
         }
     }
 }

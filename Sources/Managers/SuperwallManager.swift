@@ -2,6 +2,7 @@ import Foundation
 // import SuperwallKit
 
 /// Mock configuration for Superwall Monetization
+@MainActor
 @Observable
 class SuperwallManager {
     static let shared = SuperwallManager()
@@ -15,15 +16,10 @@ class SuperwallManager {
     
     let pricing = Pricing()
     
-    func presentPaywall(completion: @escaping (Bool) -> Void) {
+    func showPaywall() {
         print("Mock Superwall: Presenting Paywall event")
         print("- 10 scans: $\(pricing.scans10)")
         print("- Monthly: $\(pricing.monthly)")
         print("- Yearly: $\(pricing.yearly)")
-        
-        // Mock successful purchase or dismiss
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            completion(false) // Assuming user dismissed for mock
-        }
     }
 }

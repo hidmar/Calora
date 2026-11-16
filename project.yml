@@ -7,10 +7,10 @@ packages:
   Supabase:
     url: https://github.com/supabase/supabase-swift
     from: 2.0.0
-  Superwall:
+  SuperwallKit:
     url: https://github.com/superwall-me/Superwall-iOS
     from: 3.0.0
-  GenerativeAI:
+  GoogleGenerativeAI:
     url: https://github.com/google/generative-ai-swift
     from: 0.4.0
 targets:
@@ -18,13 +18,75 @@ targets:
     type: application
     platform: iOS
     sources: [Sources]
+    entitlements:
+      path: Calora.entitlements
+    info:
+      path: Sources/Info.plist
+      properties:
+        UIRequiresFullScreen: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        CFBundleURLTypes:
+          - CFBundleURLName: com.hidegmark.Calora
+            CFBundleURLSchemes:
+              - calora
+        NSCameraUsageDescription: "Calora needs camera access to analyze your food and scan barcodes."
+        NSMicrophoneUsageDescription: "Calora needs microphone access for voice logging."
+        NSSpeechRecognitionUsageDescription: "Calora uses speech recognition to transcribe your voice food logs."
+        NSPhotoLibraryUsageDescription: "Calora needs photo library access to upload food photos for analysis."
+        NSHealthShareUsageDescription: "Calora reads your activity data to give you a complete picture of your health."
+        NSHealthUpdateUsageDescription: "Calora writes nutrition data to Apple Health to keep your records in sync."
     settings:
       base:
-        INFOPLIST_KEY_NSCameraUsageDescription: "Calora needs camera access to analyze your food."
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Calora needs microphone access for video capture."
-        DEVELOPMENT_TEAM: ""
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
       - package: Supabase
-      - package: Superwall
-      - package: GenerativeAI
+      - package: SuperwallKit
+      - package: GoogleGenerativeAI
+      - target: CaloraWidgets
+        embed: true
+      - target: CaloraCapture
+        embed: true
+
+  CaloraWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: CaloraWidgets
+      - path: Sources/App/CaloraIntents.swift
+      - path: Sources/Managers/NavigationCoordinator.swift
+      - path: Sources/Managers/HapticManager.swift
+    info:
+      path: CaloraWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: "Calora Controls"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hidegmark.Calora.CaloraWidgets
+        SWIFT_VERSION: "5.0"
+
+  CaloraCapture:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: CaloraCapture
+      - path: Sources/App/CaloraIntents.swift
+      - path: Sources/Managers/NavigationCoordinator.swift
+      - path: Sources/Managers/HapticManager.swift
+    entitlements:
+      path: CaloraCapture/CaloraCapture.entitlements
+    info:
+      path: CaloraCapture/Info.plist
+      properties:
+        CFBundleDisplayName: "Calora Camera"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.locked-camera-capture
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hidegmark.Calora.CaloraCapture
+        SWIFT_VERSION: "5.0"
