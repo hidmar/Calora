@@ -32,6 +32,7 @@
 		609B25F048212F6D01D168B2 /* FoodImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B1BC3A8AA13EBE6EFA79E7 /* FoodImageView.swift */; };
 		63500D2C74C37AB72CF85368 /* AppearanceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4DACC3350BF50387E2B0E9C /* AppearanceManager.swift */; };
 		66FACDB65947C3A8086EC727 /* CaloraCapture.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 00DE50ABBC2B152A5ED05942 /* CaloraCapture.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6BB2C2A7C61FD6A54DFACA16 /* Secrets.example.swift in Sources */ = {isa = PBXBuildFile; fileRef = 075972AD4DCCF2A14A4DB381 /* Secrets.example.swift */; };
 		6C53A9EED86422EFF6A5D3E0 /* HapticManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992DAB9ADA7CC55404C1CA7E /* HapticManager.swift */; };
 		7815C16D831A6351E3616716 /* CaloraControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93C4944673991AAB4A833783 /* CaloraControls.swift */; };
 		786FDC106AB83A965BBF5196 /* CaloraIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA4D25D8FDAB8985EE2BEB4 /* CaloraIntents.swift */; };
@@ -103,6 +104,7 @@
 		022E75495DF895943D7856B5 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
 		03A3E23CA5D20F3D56369FF8 /* FavoritesQuickAddView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesQuickAddView.swift; sourceTree = "<group>"; };
 		0556BC6605837BF4A04619BF /* ActionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionMenu.swift; sourceTree = "<group>"; };
+		075972AD4DCCF2A14A4DB381 /* Secrets.example.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Secrets.example.swift; sourceTree = "<group>"; };
 		1C4B225EB8D7D099E3DAED47 /* ShareCardRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareCardRenderer.swift; sourceTree = "<group>"; };
 		1C67B6F30D65DCB7E6FD93CB /* MainScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainScreen.swift; sourceTree = "<group>"; };
 		205DE38038030D33DE7816C6 /* ProfileImageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileImageManager.swift; sourceTree = "<group>"; };
@@ -259,6 +261,7 @@
 				CFB8A478D8876691120B41EC /* NotificationManager.swift */,
 				7EB3B8ED1943F55985AB3D11 /* NutritionManager.swift */,
 				205DE38038030D33DE7816C6 /* ProfileImageManager.swift */,
+				075972AD4DCCF2A14A4DB381 /* Secrets.example.swift */,
 				E8AC38E684122B687E43C78B /* Secrets.swift */,
 				7A56BD2DEC7289A1938A5E13 /* SupabaseManager.swift */,
 				84D44DE16211A1ECFE7D34C5 /* SuperwallManager.swift */,
@@ -472,6 +475,7 @@
 				946547DDBD72FC6714CDF61B /* QuickTextView.swift in Sources */,
 				31CF05B1D16EBE4B5BEC9AB1 /* ResultsView.swift in Sources */,
 				B80FED08AADC25CC347A53C8 /* ScannerView.swift in Sources */,
+				6BB2C2A7C61FD6A54DFACA16 /* Secrets.example.swift in Sources */,
 				A3B1731D68B6BFD979CAE304 /* Secrets.swift in Sources */,
 				DACF659CFF5869285A8416AE /* ShareCardRenderer.swift in Sources */,
 				CD5EF444D7589DF435063838 /* ShortcutsGuideView.swift in Sources */,
