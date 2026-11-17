@@ -71,7 +71,7 @@ cd Calora
 Copy the example secrets file and add your credentials:
 
 ```bash
-cp Sources/Managers/Secrets.example.swift Sources/Managers/Secrets.swift
+cp Secrets.example.swift Sources/Managers/Secrets.swift
 ```
 
 Fill in `Sources/Managers/Secrets.swift`:
