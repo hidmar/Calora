@@ -8,12 +8,12 @@ struct FoodLogDetailView: View {
     
     var body: some View {
         ZStack {
-            Color(uiColor: .systemBackground).ignoresSafeArea()
+            Color(hex: "0D0D0F").ignoresSafeArea()
             
-            ScrollView {
+            ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
                     // Hero Image
-                    FoodImageView(imageUrl: log.imageUrl, mealName: log.name, height: 300)
+                    FoodImageView(imageUrl: log.imageUrl, mealName: log.name, height: 310)
                         .frame(maxWidth: .infinity)
                         .cornerRadius(30, corners: [.bottomLeft, .bottomRight])
                         .ignoresSafeArea(edges: .top)
@@ -22,93 +22,145 @@ struct FoodLogDetailView: View {
                         // Title & Time
                         VStack(alignment: .leading, spacing: 4) {
                             Text(log.name)
-                                .font(.system(size: 32, weight: .bold))
-                                .foregroundColor(.primary)
+                                .font(.system(size: 28, weight: .bold))
+                                .foregroundColor(.white)
                             Text(log.date.formatted(date: .abbreviated, time: .shortened))
                                 .font(.subheadline)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(Color.white.opacity(0.45))
                         }
+                        
+                        // Scale Calibration Badge
+                        HStack(spacing: 6) {
+                            Image(systemName: "camera.metering.matrix")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundColor(Color(hex: "00FFD1"))
+                            Text(log.resolvedScaleReference)
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundColor(Color.white.opacity(0.75))
+                            Spacer()
+                            Text("Calibrated")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundColor(Color(hex: "00FFD1"))
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(Color(hex: "00FFD1").opacity(0.08))
+                        .cornerRadius(12)
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(hex: "00FFD1").opacity(0.2), lineWidth: 1))
                         
                         // Hero Calories & Total Weight Callout
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Calories")
-                                    .font(.headline)
-                                    .foregroundColor(.secondary)
-                                Text("🔥 \(log.calories)")
-                                    .font(.system(size: 36, weight: .black))
-                                    .foregroundColor(.primary)
+                                    .font(.subheadline)
+                                    .foregroundColor(Color.white.opacity(0.5))
+                                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                    Text("🔥")
+                                        .font(.title)
+                                    Text("\(log.calories)")
+                                        .font(.system(size: 38, weight: .black, design: .rounded))
+                                        .foregroundColor(.white)
+                                }
                             }
                             Spacer()
                             VStack(alignment: .trailing, spacing: 4) {
                                 Text("Total Weight")
-                                    .font(.headline)
-                                    .foregroundColor(.secondary)
-                                Text("⚖️ \(log.totalWeight)g")
-                                    .font(.system(size: 36, weight: .black))
-                                    .foregroundColor(.primary)
+                                    .font(.subheadline)
+                                    .foregroundColor(Color.white.opacity(0.5))
+                                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                    Text("⚖️")
+                                        .font(.title3)
+                                    Text("\(log.totalWeight)g")
+                                        .font(.system(size: 34, weight: .black, design: .rounded))
+                                        .foregroundColor(.white)
+                                }
                             }
                         }
-                        .padding()
-                        .background(Color(uiColor: .secondarySystemBackground))
-                        .cornerRadius(16)
+                        .padding(20)
+                        .background(Color.white.opacity(0.06))
+                        .cornerRadius(20)
                         
                         // Macros
-                        HStack(spacing: 12) {
-                            MacroStatCard(title: "Protein", amount: "\(log.protein)g", color: .primary)
-                            MacroStatCard(title: "Carbs", amount: "\(log.carbs)g", color: .gray)
-                            MacroStatCard(title: "Fats", amount: "\(log.fat)g", color: .secondary)
+                        HStack(spacing: 10) {
+                            MacroStatBlock(title: "Protein", value: "\(log.protein)g", accentColor: Color(hex: "FF7A7A"))
+                            MacroStatBlock(title: "Carbs",   value: "\(log.carbs)g",  accentColor: Color(hex: "F5C842"))
+                            MacroStatBlock(title: "Fats",    value: "\(log.fat)g",    accentColor: Color(hex: "5EB8FF"))
                         }
+                        
+                        // Bio-Feedback & Satiety Card
+                        SatietyBioFeedbackCard(log: log)
                         
                         // Health Score Bar
                         if let score = log.healthScore {
-                            VStack(alignment: .leading, spacing: 8) {
+                            VStack(alignment: .leading, spacing: 10) {
                                 HStack {
                                     Text("Health Score")
-                                        .font(.headline)
-                                        .foregroundColor(.primary)
+                                        .font(.system(size: 15, weight: .semibold))
+                                        .foregroundColor(.white)
                                     Spacer()
                                     Text("\(score)/10")
-                                        .font(.headline).bold()
-                                        .foregroundColor(.green)
+                                        .font(.system(size: 15, weight: .bold))
+                                        .foregroundColor(Color(hex: "4CD964"))
                                 }
                                 
-                                ProgressView(value: Double(score), total: 10.0)
-                                    .tint(.green)
-                                    .background(Color.gray.opacity(0.2))
+                                GeometryReader { geo in
+                                    ZStack(alignment: .leading) {
+                                        Capsule().fill(Color.white.opacity(0.08))
+                                        Capsule()
+                                            .fill(Color(hex: "4CD964"))
+                                            .frame(width: geo.size.width * CGFloat(score) / 10.0)
+                                    }
+                                }
+                                .frame(height: 8)
                             }
-                            .padding()
-                            .background(Color(uiColor: .secondarySystemBackground))
-                            .cornerRadius(16)
+                            .padding(18)
+                            .background(Color.white.opacity(0.05))
+                            .cornerRadius(18)
                         }
                         
-                        // Ingredients Breakdown
-                        if let ingredients = log.ingredients, !ingredients.isEmpty {
+                        // Micronutrients
+                        let hasMicros = log.sugar != nil || log.fiber != nil || log.sodium != nil
+                        if hasMicros {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text("Ingredients")
-                                    .font(.headline)
-                                    .foregroundColor(.primary)
+                                Text("Micronutrients")
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundColor(.white)
+                                HStack {
+                                    if let s = log.sugar  { MicroStat(label: "Sugar",  value: "\(s)g") }
+                                    if let f = log.fiber  { MicroStat(label: "Fiber",  value: "\(f)g") }
+                                    if let n = log.sodium { MicroStat(label: "Sodium", value: "\(n)mg") }
+                                }
+                            }
+                            .padding(18)
+                            .background(Color.white.opacity(0.05))
+                            .cornerRadius(18)
+                        }
+                        
+                        // Detailed Ingredients Breakdown with Grams and Macros
+                        if let ingredients = log.ingredients, !ingredients.isEmpty {
+                            VStack(alignment: .leading, spacing: 14) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Ingredients Breakdown")
+                                        .font(.system(size: 16, weight: .bold))
+                                        .foregroundColor(.white)
+                                    Text("\(ingredients.count) components itemized with portion weights")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(Color.white.opacity(0.45))
+                                }
                                 
-                                ScrollView(.horizontal, showsIndicators: false) {
-                                    HStack {
-                                        ForEach(ingredients) { ing in
-                                            VStack(spacing: 2) {
-                                                Text(ing.name)
-                                                    .font(.subheadline)
-                                                    .foregroundColor(.primary)
-                                                Text("\(ing.calories) kcal")
-                                                    .font(.caption2)
-                                                    .foregroundColor(.secondary)
-                                            }
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 8)
-                                            .background(Color(uiColor: .secondarySystemBackground))
-                                            .cornerRadius(20)
-                                        }
+                                VStack(spacing: 10) {
+                                    ForEach(ingredients) { ing in
+                                        DetailedIngredientCard(ingredient: ing, totalCalories: log.calories)
                                     }
                                 }
                             }
+                            .padding(18)
+                            .background(Color.white.opacity(0.05))
+                            .cornerRadius(18)
                         }
+                        
+                        // Coach's Nutritional Tip
+                        CoachTipCard(tip: log.resolvedCoachTip)
                         
                         Spacer().frame(height: 100)
                     }
@@ -127,7 +179,7 @@ struct FoodLogDetailView: View {
                     }
                 }) {
                     Image(systemName: "square.and.arrow.up")
-                        .foregroundColor(.primary)
+                        .foregroundColor(.white)
                 }
                 
                 Button(action: {
@@ -139,7 +191,7 @@ struct FoodLogDetailView: View {
                     }
                 }) {
                     Image(systemName: isFavorited ? "heart.fill" : "heart")
-                        .foregroundColor(isFavorited ? .red : .primary)
+                        .foregroundColor(isFavorited ? Color(hex: "FF7A7A") : .white)
                 }
             }
         }

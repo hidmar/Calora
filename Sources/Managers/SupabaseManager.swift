@@ -87,7 +87,8 @@ final class SupabaseManager: @unchecked Sendable {
             }
             
             do {
-                try await self.client.from("food_logs").upsert(remoteLog).execute()
+                let payload = RemoteFoodLogPayload(from: remoteLog)
+                try await self.client.from("food_logs").upsert(payload).execute()
                 print("[SupabaseManager] Successfully saved food log [\(remoteLog.name)] to Supabase.")
             } catch {
                 print("[SupabaseManager] Initial save to Supabase failed: \(error)")
@@ -96,7 +97,8 @@ final class SupabaseManager: @unchecked Sendable {
                     var fallbackLog = remoteLog
                     fallbackLog.totalWeightGrams = nil
                     do {
-                        try await self.client.from("food_logs").upsert(fallbackLog).execute()
+                        let payload = RemoteFoodLogPayload(from: fallbackLog)
+                        try await self.client.from("food_logs").upsert(payload).execute()
                         print("[SupabaseManager] Successfully saved food log [\(fallbackLog.name)] to Supabase without total_weight_grams.")
                     } catch {
                         print("[SupabaseManager] Fallback save also failed: \(error)")
@@ -117,14 +119,16 @@ final class SupabaseManager: @unchecked Sendable {
                 item.userId = currentUserId
             }
             do {
-                try await client.from("food_logs").upsert(item).execute()
+                let payload = RemoteFoodLogPayload(from: item)
+                try await client.from("food_logs").upsert(payload).execute()
             } catch {
                 let errString = "\(error)"
                 if errString.contains("PGRST204") || errString.contains("total_weight_grams") {
                     var fallback = item
                     fallback.totalWeightGrams = nil
                     do {
-                        try await client.from("food_logs").upsert(fallback).execute()
+                        let payload = RemoteFoodLogPayload(from: fallback)
+                        try await client.from("food_logs").upsert(payload).execute()
                     } catch {
                         print("[SupabaseManager] Failed to sync pending log [\(item.name)]: \(error)")
                     }
@@ -237,5 +241,45 @@ final class SupabaseManager: @unchecked Sendable {
         } catch {
             print("Failed to save profile to Supabase: \(error)")
         }
+    }
+}
+
+private struct RemoteFoodLogPayload: Encodable {
+    let id: UUID
+    let user_id: UUID?
+    let name: String
+    let calories: Int
+    let protein: Int
+    let carbs: Int
+    let fat: Int
+    let total_weight_grams: Int?
+    let date: String
+    let image_url: String?
+    let health_score: Int?
+    let ingredients: [FoodIngredient]?
+    let sugar: Int?
+    let fiber: Int?
+    let sodium: Int?
+    let is_favorite: Bool?
+
+    init(from log: FoodLog) {
+        self.id = log.id
+        self.user_id = log.userId
+        self.name = log.name
+        self.calories = log.calories
+        self.protein = log.protein
+        self.carbs = log.carbs
+        self.fat = log.fat
+        self.total_weight_grams = log.totalWeightGrams
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        self.date = formatter.string(from: log.date)
+        self.image_url = log.imageUrl
+        self.health_score = log.healthScore
+        self.ingredients = log.ingredients
+        self.sugar = log.sugar
+        self.fiber = log.fiber
+        self.sodium = log.sodium
+        self.is_favorite = log.isFavorite
     }
 }

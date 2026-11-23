@@ -1,4 +1,5 @@
 import SwiftUI
+import ExtensionKit
 import LockedCameraCapture
 
 @available(iOS 18.0, *)

@@ -97,6 +97,11 @@ final class AIManager: @unchecked Sendable {
         let sugar: Int?
         let fiber: Int?
         let sodium: Int?
+        let coachTip: String?
+        let satietyScore: Int?
+        let energyDuration: String?
+        let glycemicImpact: String?
+        let scaleReference: String?
     }
 
     // Meal suggestion structure returned by the suggestions API
@@ -275,7 +280,38 @@ final class AIManager: @unchecked Sendable {
     // MARK: - Shared prompt builder
 
     private var nutritionPrompt: String {
-        "Return ONLY a raw JSON object (no markdown) with keys: name(String), calories(Int), protein(Int g), carbs(Int g), fat(Int g), totalWeightGrams(Int), healthScore(Int 1-10), ingredients(Array of {name,amount,unit,calories}), sugar(Int g), fiber(Int g), sodium(Int mg)."
+        """
+        Return ONLY a raw JSON object (no markdown, no backticks) with keys:
+        - name: String (Meal title)
+        - calories: Int (Total calories)
+        - protein: Int (Total protein grams)
+        - carbs: Int (Total carbs grams)
+        - fat: Int (Total fat grams)
+        - totalWeightGrams: Int (Estimated total meal weight in grams)
+        - healthScore: Int (1-10 rating)
+        - scaleReference: String (Reference calibration cue used, e.g. "Calibrated via standard plate rim (~26cm)" or "Calibrated via utensil perspective")
+        - satietyScore: Int (1-10 fullness index based on protein, fiber, and energy density)
+        - energyDuration: String (e.g. "Sustained ~3.5 - 4.5 hrs" or "Steady ~3 hrs")
+        - glycemicImpact: String (e.g. "Low Glucose Spike", "Steady", "Moderate Rise")
+        - coachTip: String (An uplifting, positive comment praising the meal's nutritional strengths, followed by a friendly, constructive tip such as adding chia seeds for fiber/omega-3s, leafy greens, or avocado)
+        - ingredients: Array of objects with keys:
+            - name: String
+            - amount: Double (weight or quantity)
+            - unit: String (e.g. "g", "ml", "tbsp", "piece")
+            - calories: Int
+            - protein: Int (grams)
+            - carbs: Int (grams)
+            - fat: Int (grams)
+            - box2d: Array of 4 numbers [ymin, xmin, ymax, xmax] on a 0 to 1000 scale identifying the item's location on the plate
+        - sugar: Int (grams)
+        - fiber: Int (grams)
+        - sodium: Int (milligrams)
+
+        Rules:
+        - Volumetric scale calibration: Detect reference objects in view (standard 10-inch plate rim, utensils ~18-20cm, cup, or hands) to accurately estimate volume, density, and gram weight of each ingredient.
+        - Segment every distinct food item on the plate and provide realistic bounding boxes and exact gram amounts for each.
+        - Coach tip must be encouraging, positive, and suggest an actionable healthy improvement.
+        """
     }
 
     // MARK: - Public API
@@ -318,7 +354,12 @@ final class AIManager: @unchecked Sendable {
                 ingredients: decoded.ingredients,
                 sugar: decoded.sugar,
                 fiber: decoded.fiber,
-                sodium: decoded.sodium
+                sodium: decoded.sodium,
+                coachTip: decoded.coachTip,
+                satietyScore: decoded.satietyScore,
+                energyDuration: decoded.energyDuration,
+                glycemicImpact: decoded.glycemicImpact,
+                scaleReference: decoded.scaleReference
             )
 
             cacheLog(log, for: cachePrompt)
@@ -373,7 +414,12 @@ final class AIManager: @unchecked Sendable {
                 ingredients: decoded.ingredients,
                 sugar: decoded.sugar,
                 fiber: decoded.fiber,
-                sodium: decoded.sodium
+                sodium: decoded.sodium,
+                coachTip: decoded.coachTip,
+                satietyScore: decoded.satietyScore,
+                energyDuration: decoded.energyDuration,
+                glycemicImpact: decoded.glycemicImpact,
+                scaleReference: decoded.scaleReference
             )
 
             cacheLog(log, for: prompt)
@@ -390,6 +436,58 @@ final class AIManager: @unchecked Sendable {
                 self.analysisError = error.localizedDescription
                 self.currentResult = nil
             }
+        }
+    }
+
+    /// Rapid 1-tap voice / text micro-turn refinement (e.g. "ate half", "cooked with 1 tbsp butter", "added 2 eggs")
+    func refineFoodLog(currentLog: FoodLog, note: String) async -> FoodLog? {
+        let ingredientSummary = currentLog.ingredients?.map { ing in
+            "\(ing.name): \(Int(ing.amount))\(ing.unit) (\(ing.calories) kcal, P:\(ing.protein ?? 0)g C:\(ing.carbs ?? 0)g F:\(ing.fat ?? 0)g)"
+        }.joined(separator: "; ") ?? "None itemized"
+
+        let prompt = """
+        The user wants to refine an already logged meal.
+        Existing meal:
+        - Title: "\(currentLog.name)"
+        - Calories: \(currentLog.calories) kcal | Protein: \(currentLog.protein)g | Carbs: \(currentLog.carbs)g | Fat: \(currentLog.fat)g
+        - Total Weight: \(currentLog.totalWeight)g
+        - Current ingredients: \(ingredientSummary)
+
+        User's refinement adjustment:
+        "\(note)"
+
+        Update all values accurately according to this adjustment (recalculate totals, ingredients with exact grams, calories, protein, carbs, fat, satiety score, energy duration, glycemic impact, and coach tip).
+        \(nutritionPrompt)
+        """
+
+        do {
+            let decoded = try await fetchWithFallback(prompt: prompt)
+            return FoodLog(
+                id: currentLog.id,
+                userId: currentLog.userId,
+                name: decoded.name,
+                calories: decoded.calories,
+                protein: decoded.protein,
+                carbs: decoded.carbs,
+                fat: decoded.fat,
+                totalWeightGrams: decoded.totalWeightGrams ?? currentLog.totalWeightGrams,
+                date: currentLog.date,
+                imageUrl: currentLog.imageUrl,
+                healthScore: decoded.healthScore ?? currentLog.healthScore,
+                ingredients: decoded.ingredients ?? currentLog.ingredients,
+                sugar: decoded.sugar ?? currentLog.sugar,
+                fiber: decoded.fiber ?? currentLog.fiber,
+                sodium: decoded.sodium ?? currentLog.sodium,
+                isFavorite: currentLog.isFavorite,
+                coachTip: decoded.coachTip ?? currentLog.coachTip,
+                satietyScore: decoded.satietyScore ?? currentLog.satietyScore,
+                energyDuration: decoded.energyDuration ?? currentLog.energyDuration,
+                glycemicImpact: decoded.glycemicImpact ?? currentLog.glycemicImpact,
+                scaleReference: decoded.scaleReference ?? currentLog.scaleReference
+            )
+        } catch {
+            print("[AIManager] refineFoodLog failed: \(error)")
+            return nil
         }
     }
 
@@ -421,7 +519,12 @@ final class AIManager: @unchecked Sendable {
                 ingredients: cached.ingredients,
                 sugar: cached.sugar,
                 fiber: cached.fiber,
-                sodium: cached.sodium
+                sodium: cached.sodium,
+                coachTip: cached.coachTip ?? existingLog.coachTip,
+                satietyScore: cached.satietyScore ?? existingLog.satietyScore,
+                energyDuration: cached.energyDuration ?? existingLog.energyDuration,
+                glycemicImpact: cached.glycemicImpact ?? existingLog.glycemicImpact,
+                scaleReference: cached.scaleReference ?? existingLog.scaleReference
             )
         }
 
@@ -442,7 +545,12 @@ final class AIManager: @unchecked Sendable {
                 ingredients: decoded.ingredients,
                 sugar: decoded.sugar,
                 fiber: decoded.fiber,
-                sodium: decoded.sodium
+                sodium: decoded.sodium,
+                coachTip: decoded.coachTip ?? existingLog.coachTip,
+                satietyScore: decoded.satietyScore ?? existingLog.satietyScore,
+                energyDuration: decoded.energyDuration ?? existingLog.energyDuration,
+                glycemicImpact: decoded.glycemicImpact ?? existingLog.glycemicImpact,
+                scaleReference: decoded.scaleReference ?? existingLog.scaleReference
             )
             cacheLog(correctedLog, for: prompt)
             return correctedLog

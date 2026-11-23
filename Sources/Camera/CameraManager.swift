@@ -94,7 +94,13 @@ class CameraManager: NSObject {
                 
                 if self.session.canAddOutput(self.photoOutput) {
                     self.session.addOutput(self.photoOutput)
-                    self.photoOutput.isHighResolutionCaptureEnabled = true
+                    if #available(iOS 16.0, *) {
+                        if let maxDim = captureDevice.activeFormat.supportedMaxPhotoDimensions.last {
+                            self.photoOutput.maxPhotoDimensions = maxDim
+                        }
+                    } else {
+                        self.photoOutput.isHighResolutionCaptureEnabled = true
+                    }
                 }
                 
                 self.isConfigured = true

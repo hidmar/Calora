@@ -55,6 +55,37 @@ struct MainScreen: View {
                     .transition(.opacity)
             }
 
+            // MARK: Volumetric Scale Calibration Reticle
+            if frozenImage == nil && !aiManager.isAnalyzing {
+                VStack(spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 24)
+                            .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                            .frame(width: 270, height: 270)
+                        
+                        ViewfinderCornerBrackets()
+                            .frame(width: 280, height: 280)
+                    }
+                    
+                    HStack(spacing: 6) {
+                        Image(systemName: "ruler.fill")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(Color(hex: "00FFD1"))
+                        Text("Auto-Scale: Include plate rim or utensil to calibrate portion")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(.white.opacity(0.85))
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .background(.ultraThinMaterial)
+                    .clipShape(Capsule())
+                    .overlay(Capsule().stroke(Color.white.opacity(0.14), lineWidth: 1))
+                    .shadow(color: Color.black.opacity(0.3), radius: 6)
+                }
+                .allowsHitTesting(false)
+                .transition(.opacity)
+            }
+
             // MARK: Top Navigation & Status Bar
             VStack {
                 HStack {
@@ -401,4 +432,50 @@ struct LaserScannerView: View {
         .transition(.opacity)
     }
 }
+
+// MARK: - Viewfinder Corner Brackets
+struct ViewfinderCornerBrackets: View {
+    var body: some View {
+        GeometryReader { geo in
+            let length: CGFloat = 22
+            let thickness: CGFloat = 2.5
+            let color = Color(hex: "00FFD1").opacity(0.8)
+            
+            ZStack {
+                // Top Left
+                Path { path in
+                    path.move(to: CGPoint(x: 0, y: length))
+                    path.addLine(to: CGPoint(x: 0, y: 0))
+                    path.addLine(to: CGPoint(x: length, y: 0))
+                }
+                .stroke(color, lineWidth: thickness)
+                
+                // Top Right
+                Path { path in
+                    path.move(to: CGPoint(x: geo.size.width - length, y: 0))
+                    path.addLine(to: CGPoint(x: geo.size.width, y: 0))
+                    path.addLine(to: CGPoint(x: geo.size.width, y: length))
+                }
+                .stroke(color, lineWidth: thickness)
+                
+                // Bottom Left
+                Path { path in
+                    path.move(to: CGPoint(x: 0, y: geo.size.height - length))
+                    path.addLine(to: CGPoint(x: 0, y: geo.size.height))
+                    path.addLine(to: CGPoint(x: length, y: geo.size.height))
+                }
+                .stroke(color, lineWidth: thickness)
+                
+                // Bottom Right
+                Path { path in
+                    path.move(to: CGPoint(x: geo.size.width - length, y: geo.size.height))
+                    path.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height))
+                    path.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height - length))
+                }
+                .stroke(color, lineWidth: thickness)
+            }
+        }
+    }
+}
+
 
