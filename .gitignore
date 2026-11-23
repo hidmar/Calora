@@ -6,10 +6,29 @@ xcuserdata/
 DerivedData/
 .build/
 build/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
 
 # macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
 
-# Sensitive Secrets & API Keys
-Secrets.swift
+# Sensitive Secrets, Keys & Environment Files
+*Secrets.swift
+!Secrets.example.swift
 Sources/Managers/Secrets.swift
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.cer
+*.mobileprovision
+
+# Cache files
+cachedFoodLogs.json
+*.log
