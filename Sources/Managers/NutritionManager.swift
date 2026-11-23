@@ -154,25 +154,26 @@ class NutritionManager {
         let p = todayLogs.reduce(0) { $0 + $1.protein }
         let c = todayLogs.reduce(0) { $0 + $1.carbs }
         let f = todayLogs.reduce(0) { $0 + $1.fat }
-        let goal = baseCalorieTarget
-        let pGoal = baseProtein
-        let cGoal = baseCarbs
-        let fGoal = baseFat
+        let activeBurn = Int(HealthKitManager.shared.activeEnergyBurnedToday)
+        let rollInActiveBurn = UserDefaults.standard.bool(forKey: "enableActiveBurnInBudget")
+        let baseTarget = adjustedCalorieTarget(logs: logs)
+        let goal = rollInActiveBurn ? (baseTarget + activeBurn) : baseTarget
+        let pGoal = baseProtein > 0 ? baseProtein : 150
+        let cGoal = baseCarbs > 0 ? baseCarbs : 200
+        let fGoal = baseFat > 0 ? baseFat : 65
 
-        let groupDefaults = UserDefaults(suiteName: "group.com.hidegmark.Calora") ?? UserDefaults.standard
-        groupDefaults.set(cal, forKey: "widget_today_calories")
-        groupDefaults.set(goal, forKey: "widget_calorie_goal")
-        groupDefaults.set(p, forKey: "widget_today_protein")
-        groupDefaults.set(pGoal, forKey: "widget_protein_goal")
-        groupDefaults.set(c, forKey: "widget_today_carbs")
-        groupDefaults.set(cGoal, forKey: "widget_carbs_goal")
-        groupDefaults.set(f, forKey: "widget_today_fat")
-        groupDefaults.set(fGoal, forKey: "widget_fat_goal")
-        groupDefaults.set(Date().timeIntervalSince1970, forKey: "widget_last_updated")
-
-        #if canImport(WidgetKit)
-        WidgetCenter.shared.reloadAllTimelines()
-        #endif
+        let snapshot = WidgetSnapshotData(
+            caloriesConsumed: cal,
+            calorieGoal: goal,
+            protein: p,
+            proteinGoal: pGoal,
+            carbs: c,
+            carbsGoal: cGoal,
+            fat: f,
+            fatGoal: fGoal,
+            timestamp: Date().timeIntervalSince1970
+        )
+        WidgetDataManager.writeSnapshot(snapshot)
     }
     
     // Streak Engine
@@ -267,6 +268,8 @@ class NutritionManager {
         UserDefaults.standard.set(newProtein, forKey: "baseProtein")
         UserDefaults.standard.set(newCarbs, forKey: "baseCarbs")
         UserDefaults.standard.set(newFat, forKey: "baseFat")
+        
+        syncToWidget(logs: SupabaseManager.shared.savedLogs)
         
         Task.detached {
             await SupabaseManager.shared.saveProfile()

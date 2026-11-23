@@ -8,7 +8,6 @@ fileprivate enum CaloraTheme {
     static let protein = Color(hex: "FF7A7A") // Coral Red
     static let carbs = Color(hex: "F5C842")   // Warm Amber
     static let fat = Color(hex: "5EB8FF")     // Sky Blue
-    static let flame = Color(hex: "F5C842")   // Flame Amber
 }
 
 fileprivate extension Color {
@@ -85,40 +84,23 @@ struct CaloraTimelineProvider: TimelineProvider {
     
     func getTimeline(in context: Context, completion: @escaping (Timeline<CaloraWidgetEntry>) -> Void) {
         let entry = readLatestEntry()
-        let nextUpdate = Calendar.current.date(byAdding: .minute, value: 30, to: Date()) ?? Date().addingTimeInterval(1800)
+        let nextUpdate = Calendar.current.date(byAdding: .minute, value: 15, to: Date()) ?? Date().addingTimeInterval(900)
         let timeline = Timeline(entries: [entry], policy: .after(nextUpdate))
         completion(timeline)
     }
     
     private func readLatestEntry() -> CaloraWidgetEntry {
-        let defaults = UserDefaults(suiteName: "group.com.hidegmark.Calora") ?? UserDefaults.standard
-        
-        let calories = defaults.integer(forKey: "widget_today_calories")
-        let goalRaw = defaults.integer(forKey: "widget_calorie_goal")
-        let goal = goalRaw > 0 ? goalRaw : 2000
-        
-        let p = defaults.integer(forKey: "widget_today_protein")
-        let pGoalRaw = defaults.integer(forKey: "widget_protein_goal")
-        let pGoal = pGoalRaw > 0 ? pGoalRaw : 150
-        
-        let c = defaults.integer(forKey: "widget_today_carbs")
-        let cGoalRaw = defaults.integer(forKey: "widget_carbs_goal")
-        let cGoal = cGoalRaw > 0 ? cGoalRaw : 200
-        
-        let f = defaults.integer(forKey: "widget_today_fat")
-        let fGoalRaw = defaults.integer(forKey: "widget_fat_goal")
-        let fGoal = fGoalRaw > 0 ? fGoalRaw : 65
-        
+        let snapshot = WidgetDataManager.readSnapshot()
         return CaloraWidgetEntry(
             date: Date(),
-            caloriesConsumed: calories,
-            calorieGoal: goal,
-            protein: p,
-            proteinGoal: pGoal,
-            carbs: c,
-            carbsGoal: cGoal,
-            fat: f,
-            fatGoal: fGoal
+            caloriesConsumed: snapshot.caloriesConsumed,
+            calorieGoal: snapshot.calorieGoal,
+            protein: snapshot.protein,
+            proteinGoal: snapshot.proteinGoal,
+            carbs: snapshot.carbs,
+            carbsGoal: snapshot.carbsGoal,
+            fat: snapshot.fat,
+            fatGoal: snapshot.fatGoal
         )
     }
 }
@@ -130,10 +112,11 @@ struct CaloraSmallWidgetView: View {
         VStack(alignment: .leading, spacing: 0) {
             // Header
             HStack {
-                HStack(spacing: 4) {
-                    Image(systemName: "flame.fill")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(CaloraTheme.flame)
+                HStack(spacing: 6) {
+                    Image("CaloraLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 16, height: 16)
                     Text("CALORA")
                         .font(.system(size: 11, weight: .black, design: .rounded))
                         .foregroundColor(.white)
@@ -147,7 +130,7 @@ struct CaloraSmallWidgetView: View {
                     Circle()
                         .trim(from: 0, to: entry.progress)
                         .stroke(
-                            CaloraTheme.flame,
+                            CaloraTheme.carbs,
                             style: StrokeStyle(lineWidth: 3, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
@@ -194,10 +177,11 @@ struct CaloraMediumWidgetView: View {
         HStack(spacing: 16) {
             // Left Column: Calories Ring & AI Scan Button
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 5) {
-                    Image(systemName: "flame.fill")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(CaloraTheme.flame)
+                HStack(spacing: 6) {
+                    Image("CaloraLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 16, height: 16)
                     Text("CALORA")
                         .font(.system(size: 11, weight: .black, design: .rounded))
                         .foregroundColor(.white)

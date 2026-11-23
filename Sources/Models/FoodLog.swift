@@ -1,7 +1,7 @@
 import Foundation
 import CoreGraphics
 
-struct FoodIngredient: Identifiable, Codable, Hashable {
+struct FoodIngredient: Identifiable, Codable, Hashable, Sendable {
     var id: UUID = UUID()
     var name: String
     var amount: Double
@@ -116,7 +116,7 @@ struct FoodIngredient: Identifiable, Codable, Hashable {
     }
 }
 
-struct FoodLog: Identifiable, Codable, Hashable {
+struct FoodLog: Identifiable, Codable, Hashable, Sendable {
     var id: UUID = UUID()
     var userId: UUID?
     var name: String

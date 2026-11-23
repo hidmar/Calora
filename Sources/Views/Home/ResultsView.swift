@@ -426,6 +426,7 @@ struct ResultsView: View {
         
         // Optimistically update memory and disk cache immediately, sync to Supabase in background
         SupabaseManager.shared.saveLog(logToSave)
+        NutritionManager.shared.syncToWidget(logs: SupabaseManager.shared.savedLogs)
         dismiss()
     }
 }

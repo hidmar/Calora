@@ -40,6 +40,7 @@ struct MainTabView: View {
         }
         .onAppear {
             NotificationManager.shared.requestAuthorizationAndSchedule()
+            NutritionManager.shared.syncToWidget(logs: SupabaseManager.shared.savedLogs)
             if coordinator.pendingDestination == "scan" || coordinator.showCameraScanner {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     coordinator.showCameraScanner = true

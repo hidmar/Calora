@@ -30,6 +30,9 @@ final class SupabaseManager: @unchecked Sendable {
         if let data = try? Data(contentsOf: cacheURL),
            let logs = try? JSONDecoder().decode([FoodLog].self, from: data) {
             self.savedLogs = logs
+            Task { @MainActor in
+                NutritionManager.shared.syncToWidget(logs: logs)
+            }
         }
     }
     
@@ -66,8 +69,14 @@ final class SupabaseManager: @unchecked Sendable {
             Task.detached(priority: .utility) {
                 self.saveCachedLogs(logsToCache)
             }
-            Task { @MainActor in
-                NutritionManager.shared.syncToWidget(logs: self.savedLogs)
+            if Thread.isMainThread {
+                MainActor.assumeIsolated {
+                    NutritionManager.shared.syncToWidget(logs: logsToCache)
+                }
+            } else {
+                Task { @MainActor in
+                    NutritionManager.shared.syncToWidget(logs: logsToCache)
+                }
             }
         }
         

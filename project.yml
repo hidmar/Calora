@@ -20,6 +20,9 @@ targets:
     sources: [Sources]
     entitlements:
       path: Calora.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.hidegmark.Calora
     info:
       path: Sources/Info.plist
       properties:
@@ -55,9 +58,16 @@ targets:
     deploymentTarget: "18.0"
     sources:
       - path: CaloraWidgets
+      - path: Sources/Assets.xcassets
+      - path: Sources/Models/WidgetSharedData.swift
       - path: Sources/App/CaloraIntents.swift
       - path: Sources/Managers/NavigationCoordinator.swift
       - path: Sources/Managers/HapticManager.swift
+    entitlements:
+      path: CaloraWidgets/CaloraWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.hidegmark.Calora
     info:
       path: CaloraWidgets/Info.plist
       properties:
@@ -80,6 +90,9 @@ targets:
       - path: Sources/Managers/HapticManager.swift
     entitlements:
       path: CaloraCapture/CaloraCapture.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.hidegmark.Calora
     info:
       path: CaloraCapture/Info.plist
       properties:
