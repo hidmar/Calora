@@ -17,7 +17,7 @@ struct FoodImageView: View {
                         ZStack {
                             Color(hex: "141418")
                             ProgressView()
-                                .tint(Color(hex: "00FFD1"))
+                                .tint(.white)
                         }
                         .frame(maxWidth: width ?? .infinity, maxHeight: height ?? .infinity)
                     case .success(let image):
@@ -85,7 +85,7 @@ struct FoodImageView: View {
     }
     
     private var ambientColor: Color {
-        guard let name = mealName?.lowercased() else { return Color(hex: "00FFD1") }
+        guard let name = mealName?.lowercased() else { return Color(hex: "F5C842") }
         if name.contains("coffee") || name.contains("latte") || name.contains("egg") || name.contains("toast") || name.contains("pancake") || name.contains("waffle") || name.contains("oat") {
             return Color(hex: "F5C842") // Amber warmth
         }
@@ -98,7 +98,7 @@ struct FoodImageView: View {
         if name.contains("salmon") || name.contains("sushi") || name.contains("fish") || name.contains("tuna") || name.contains("shake") || name.contains("protein") {
             return Color(hex: "5EB8FF") // Cerulean
         }
-        return Color(hex: "00FFD1") // Neon Cyan
+        return Color(hex: "F5C842") // Warm Amber fallback
     }
     
     @ViewBuilder

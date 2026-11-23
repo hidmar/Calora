@@ -12,7 +12,7 @@ extension View {
             .multilineTextAlignment(.trailing)
             .frame(maxWidth: .infinity, alignment: .trailing)
             .font(.system(size: 15))
-            .foregroundColor(Color.white.opacity(0.6))
+            .foregroundColor(Color.secondary)
     }
 }
 

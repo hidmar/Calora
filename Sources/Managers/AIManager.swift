@@ -293,7 +293,7 @@ final class AIManager: @unchecked Sendable {
         - satietyScore: Int (1-10 fullness index based on protein, fiber, and energy density)
         - energyDuration: String (e.g. "Sustained ~3.5 - 4.5 hrs" or "Steady ~3 hrs")
         - glycemicImpact: String (e.g. "Low Glucose Spike", "Steady", "Moderate Rise")
-        - coachTip: String (An uplifting, positive comment praising the meal's nutritional strengths, followed by a friendly, constructive tip such as adding chia seeds for fiber/omega-3s, leafy greens, or avocado)
+        - coachTip: String (A warm, casual 1-2 sentence iMessage from a personal trainer/nutritionist praising a strong nutritional point and suggesting one positive, friendly tip, e.g. "Solid protein hit here! Next time toss in a spoonful of chia seeds for extra fiber and you're golden. 💪". Sound like a supportive coach texting their client, never clinical or robotic)
         - ingredients: Array of objects with keys:
             - name: String
             - amount: Double (weight or quantity)

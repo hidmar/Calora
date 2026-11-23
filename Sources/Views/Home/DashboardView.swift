@@ -8,6 +8,7 @@ struct DashboardView: View {
     @State private var coordinator = NavigationCoordinator.shared
     @State private var showResults = false
     
+    @Environment(\.colorScheme) private var colorScheme
     @State private var selectedDay = 0 // 0 = Today, 1 = Yesterday
     @State private var showProfileSheet = false
     @State private var profileImageManager = ProfileImageManager.shared
@@ -48,7 +49,7 @@ struct DashboardView: View {
     var body: some View {
         NavigationView {
             ZStack(alignment: .bottom) {
-                Color(hex: "0D0D0F").ignoresSafeArea()
+                (colorScheme == .light ? Color(uiColor: .systemGroupedBackground) : Color(hex: "0D0D0F")).ignoresSafeArea()
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 20) {
@@ -62,7 +63,7 @@ struct DashboardView: View {
                                     .frame(width: 24, height: 24)
                                 Text("Calora")
                                     .font(.system(size: 22, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(colorScheme == .light ? .primary : .white)
                             }
                             Spacer()
                             HStack(spacing: 10) {
@@ -153,7 +154,7 @@ struct DashboardView: View {
                             .frame(width: 110, height: 110)
                         }
                         .padding(24)
-                        .background(Color(hex: "1A1A1E"))
+                        .background(colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color(hex: "1A1A1E"))
                         .cornerRadius(24)
                         .padding(.horizontal, 20)
 
@@ -312,6 +313,7 @@ struct MacroRingCard: View {
     let current: Int
     let target: Int
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
 
     var progress: Double { min(Double(current) / Double(max(1, target)), 1.0) }
     var remaining: Int { max(0, target - current) }
@@ -334,23 +336,24 @@ struct MacroRingCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(isOver ? "\(current - target)g over" : "\(remaining)g left")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(colorScheme == .light ? .primary : .white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(title)
                     .font(.system(size: 11, weight: .regular))
-                    .foregroundColor(Color.white.opacity(0.45))
+                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.45))
             }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(hex: "1A1A1E"))
+        .background(colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color(hex: "1A1A1E"))
         .cornerRadius(18)
     }
 }
 
 struct WaterTrackerCard: View {
     let date: Date
+    @Environment(\.colorScheme) private var colorScheme
 
     private var nm: NutritionManager { NutritionManager.shared }
     let waterGoal: Double = 2000
@@ -374,17 +377,17 @@ struct WaterTrackerCard: View {
                     .foregroundColor(Color(hex: "5EB8FF"))
                 Text("Hydration")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(colorScheme == .light ? .primary : .white)
                 Spacer()
                 Text("\(Int(currentWater)) / \(Int(waterGoal)) ml")
                     .font(.caption.bold())
-                    .foregroundColor(Color.white.opacity(0.5))
+                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
             }
 
             // Progress bar
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.08))
+                    Capsule().fill(colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.08))
                     Capsule()
                         .fill(Color(hex: "5EB8FF"))
                         .frame(width: geo.size.width * CGFloat(min(currentWater / waterGoal, 1.0)))
@@ -410,13 +413,13 @@ struct WaterTrackerCard: View {
                 // Read-only label for past days
                 Text("Water tracking is read-only for past days")
                     .font(.system(size: 11))
-                    .foregroundColor(Color.white.opacity(0.3))
+                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.3))
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 4)
             }
         }
         .padding(18)
-        .background(Color(hex: "1A1A1E"))
+        .background(colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color(hex: "1A1A1E"))
         .cornerRadius(20)
     }
 }
@@ -441,6 +444,7 @@ struct WaterChip: View {
 
 struct MealFeedRow: View {
     let log: FoodLog
+    @Environment(\.colorScheme) private var colorScheme
 
     var timestampText: String {
         let f = DateFormatter()
@@ -466,27 +470,27 @@ struct MealFeedRow: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(log.name)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(colorScheme == .light ? .primary : .white)
                     .lineLimit(1)
 
                 HStack(spacing: 6) {
                     Text(timestampText)
                         .font(.caption)
-                        .foregroundColor(Color.white.opacity(0.4))
+                        .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.4))
                     Text("·")
-                        .foregroundColor(Color.white.opacity(0.3))
+                        .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.3))
                     Text("\(log.calories) kcal")
                         .font(.caption.bold())
-                        .foregroundColor(Color.white.opacity(0.7))
+                        .foregroundColor(colorScheme == .light ? .primary : Color.white.opacity(0.7))
                     Text("·")
-                        .foregroundColor(Color.white.opacity(0.3))
+                        .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.3))
                     Text("\(log.totalWeight)g")
                         .font(.caption.bold())
-                        .foregroundColor(Color.white.opacity(0.7))
+                        .foregroundColor(colorScheme == .light ? .primary : Color.white.opacity(0.7))
                     if let score = log.healthScore {
                         Text("·")
-                            .foregroundColor(Color.white.opacity(0.3))
-                        Text("💚 \(score)/10")
+                            .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.3))
+                        Text("\(score)/10")
                             .font(.system(size: 11, weight: .bold))
                             .foregroundColor(healthColor)
                     }
@@ -503,10 +507,10 @@ struct MealFeedRow: View {
 
             Image(systemName: "chevron.right")
                 .font(.caption.bold())
-                .foregroundColor(Color.white.opacity(0.2))
+                .foregroundColor(colorScheme == .light ? Color(uiColor: .tertiaryLabel) : Color.white.opacity(0.2))
         }
         .padding(14)
-        .background(Color(hex: "1A1A1E"))
+        .background(colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color(hex: "1A1A1E"))
         .cornerRadius(18)
     }
 }

@@ -12,9 +12,6 @@ final class AppearanceManager {
     @ObservationIgnored
     @AppStorage("colorSchemePreference") var colorSchemeRaw: String = "dark"
 
-    @ObservationIgnored
-    @AppStorage("useLiquidGlass") var useLiquidGlass: Bool = true
-
     private init() {}
 
     /// Resolved SwiftUI ColorScheme, or nil to follow the system setting.

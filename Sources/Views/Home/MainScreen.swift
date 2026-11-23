@@ -40,12 +40,6 @@ struct MainScreen: View {
                 }
                 .ignoresSafeArea()
                 .transition(.opacity)
-
-                // High-tech laser sweep across the still photo
-                if aiManager.isAnalyzing {
-                    LaserScannerView()
-                        .ignoresSafeArea()
-                }
             }
 
             // MARK: Shutter Flash Effect
@@ -55,35 +49,12 @@ struct MainScreen: View {
                     .transition(.opacity)
             }
 
-            // MARK: Volumetric Scale Calibration Reticle
+            // MARK: Cupertino Camera Viewfinder Reticle
             if frozenImage == nil && !aiManager.isAnalyzing {
-                VStack(spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 24)
-                            .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-                            .frame(width: 270, height: 270)
-                        
-                        ViewfinderCornerBrackets()
-                            .frame(width: 280, height: 280)
-                    }
-                    
-                    HStack(spacing: 6) {
-                        Image(systemName: "ruler.fill")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundColor(Color(hex: "00FFD1"))
-                        Text("Auto-Scale: Include plate rim or utensil to calibrate portion")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundColor(.white.opacity(0.85))
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(.ultraThinMaterial)
-                    .clipShape(Capsule())
-                    .overlay(Capsule().stroke(Color.white.opacity(0.14), lineWidth: 1))
-                    .shadow(color: Color.black.opacity(0.3), radius: 6)
-                }
-                .allowsHitTesting(false)
-                .transition(.opacity)
+                ViewfinderCornerBrackets()
+                    .frame(width: 270, height: 270)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
             }
 
             // MARK: Top Navigation & Status Bar
@@ -125,10 +96,10 @@ struct MainScreen: View {
 
                 // MARK: Bottom Controls (Capture Button or Scanning Status Pill)
                 if aiManager.isAnalyzing || cameraManager.isProcessing {
-                    // Sleek unified futuristic status capsule (does not obscure the food)
+                    // Sleek Apple-style status capsule
                     HStack(spacing: 12) {
                         ProgressView()
-                            .tint(Color(hex: "00FFD1"))
+                            .tint(.white)
                         Text(aiManager.isAnalyzing ? "Analyzing nutrition..." : "Capturing...")
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(.white)
@@ -137,8 +108,8 @@ struct MainScreen: View {
                     .padding(.vertical, 14)
                     .background(.ultraThinMaterial)
                     .clipShape(Capsule())
-                    .overlay(Capsule().stroke(Color(hex: "00FFD1").opacity(0.35), lineWidth: 1.5))
-                    .shadow(color: Color(hex: "00FFD1").opacity(0.2), radius: 10)
+                    .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1))
+                    .shadow(color: Color.black.opacity(0.25), radius: 10)
                     .padding(.bottom, 36)
                     .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 } else if frozenImage == nil {
@@ -393,53 +364,13 @@ struct PricingTier: View {
     }
 }
 
-// MARK: - Sci-Fi / High-Tech Laser Scanning Overlay
-struct LaserScannerView: View {
-    @State private var scanOffset: CGFloat = -200
-    
-    var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                // Sweeping laser line with neon cyan glow
-                VStack(spacing: 0) {
-                    LinearGradient(
-                        colors: [.clear, Color(hex: "00FFD1").opacity(0.35)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .frame(height: 60)
-                    
-                    Rectangle()
-                        .fill(Color(hex: "00FFD1"))
-                        .frame(height: 2.5)
-                        .shadow(color: Color(hex: "00FFD1"), radius: 12, y: 0)
-                }
-                .frame(width: geo.size.width)
-                .position(x: geo.size.width / 2, y: geo.size.height / 2 + scanOffset)
-                .onAppear {
-                    scanOffset = -geo.size.height * 0.35
-                    withAnimation(
-                        .easeInOut(duration: 1.5)
-                        .repeatForever(autoreverses: true)
-                    ) {
-                        scanOffset = geo.size.height * 0.35
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .allowsHitTesting(false)
-        .transition(.opacity)
-    }
-}
-
 // MARK: - Viewfinder Corner Brackets
 struct ViewfinderCornerBrackets: View {
     var body: some View {
         GeometryReader { geo in
             let length: CGFloat = 22
-            let thickness: CGFloat = 2.5
-            let color = Color(hex: "00FFD1").opacity(0.8)
+            let thickness: CGFloat = 2.0
+            let color = Color.white.opacity(0.85)
             
             ZStack {
                 // Top Left

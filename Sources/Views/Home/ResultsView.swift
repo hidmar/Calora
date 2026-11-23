@@ -163,25 +163,6 @@ struct ResultsView: View {
                             }
                         }
 
-                        // MARK: Utensil & Plate Scale Calibration Badge
-                        HStack(spacing: 6) {
-                            Image(systemName: "camera.metering.matrix")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(Color(hex: "00FFD1"))
-                            Text(foodLog.resolvedScaleReference)
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundColor(Color.white.opacity(0.75))
-                            Spacer()
-                            Text("±5% precision")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundColor(Color(hex: "00FFD1"))
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(Color(hex: "00FFD1").opacity(0.08))
-                        .cornerRadius(12)
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(hex: "00FFD1").opacity(0.2), lineWidth: 1))
-
                         // MARK: Calorie & Total Weight Hero Callout
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
@@ -367,34 +348,19 @@ struct ResultsView: View {
             // MARK: Bottom Bar
             VStack {
                 Spacer()
-                HStack(spacing: 10) {
-                    // 1-Tap Voice Refine Button
-                    Button(action: { showVoiceRefine = true }) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "mic.fill")
-                                .font(.system(size: 13, weight: .bold))
-                            Text("Refine")
-                                .font(.system(size: 14, weight: .semibold))
-                        }
-                        .foregroundColor(Color(hex: "00FFD1"))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(Color(hex: "00FFD1").opacity(0.12))
-                        .cornerRadius(30)
-                        .overlay(RoundedRectangle(cornerRadius: 30).stroke(Color(hex: "00FFD1").opacity(0.35), lineWidth: 1))
-                    }
-
+                HStack(spacing: 12) {
                     // Edit button
                     Button(action: { showIngredientEditor = true }) {
                         HStack(spacing: 6) {
-                            Text("✦")
-                            Text("Edit")
+                            Image(systemName: "pencil")
                                 .font(.system(size: 14, weight: .semibold))
+                            Text("Edit")
+                                .font(.system(size: 15, weight: .semibold))
                         }
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
-                        .background(Color.white.opacity(0.1))
+                        .background(Color.white.opacity(0.12))
                         .cornerRadius(30)
                     }
 
@@ -557,131 +523,171 @@ struct MacroMiniPill: View {
     }
 }
 
-// MARK: - Coach Tip Card
+// MARK: - Coach Tip Card (Apple iMessage Bubble)
 
 struct CoachTipCard: View {
     let tip: String
+    @Environment(\.colorScheme) private var colorScheme
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                ZStack {
-                    Circle()
-                        .fill(Color(hex: "00FFD1").opacity(0.18))
-                        .frame(width: 32, height: 32)
-                    Image(systemName: "lightbulb.fill")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(Color(hex: "00FFD1"))
-                }
-                
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Coach's Nutritional Tip")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(.white)
-                    Text("Actionable health advice")
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundColor(Color(hex: "00FFD1"))
-                }
-                Spacer()
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            // Header: strictly "Coach's Tip 🧢" without subtitle
+            Text("Coach's Tip 🧢")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(colorScheme == .light ? Color.black.opacity(0.55) : Color.white.opacity(0.6))
+                .padding(.leading, 4)
             
-            Text(tip)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(Color.white.opacity(0.9))
-                .lineSpacing(3)
+            // Authentic Incoming iMessage Bubble
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(tip)
+                        .font(.system(size: 15, weight: .regular))
+                        .foregroundColor(colorScheme == .light ? .black : .white)
+                        .lineSpacing(3)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(colorScheme == .light ? Color(hex: "E9E9EB") : Color(hex: "26252A"))
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .stroke(colorScheme == .light ? Color.black.opacity(0.06) : Color.white.opacity(0.08), lineWidth: 0.5)
+                )
+                
+                Spacer(minLength: 32)
+            }
         }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 18)
-                .fill(Color(hex: "00FFD1").opacity(0.06))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(Color(hex: "00FFD1").opacity(0.25), lineWidth: 1)
-        )
     }
 }
 
-// MARK: - Satiety & Bio-Feedback Card
+// MARK: - Human-Centric Satiety & Bio-Feedback Card
 
 struct SatietyBioFeedbackCard: View {
     let log: FoodLog
+    @Environment(\.colorScheme) private var colorScheme
     
+    private var fullnessLevelText: String {
+        let score = log.resolvedSatietyScore
+        if score >= 8 { return "\(score)/10 • High Satiety" }
+        if score >= 5 { return "\(score)/10 • Moderate Fullness" }
+        return "\(score)/10 • Light Bite"
+    }
+    
+    private var cleanEnergyDuration: String {
+        let d = log.resolvedEnergyDuration
+        if d.contains("3.5") || d.contains("4") { return "~4 Hours" }
+        if d.contains("1.5") || d.contains("2") { return "~2 Hours" }
+        if d.contains("2.5") || d.contains("3") { return "~3 Hours" }
+        return d
+    }
+    
+    private var cleanGlucoseStatus: String {
+        let g = log.resolvedGlycemicImpact
+        if g.lowercased().contains("low") || g.lowercased().contains("steady") || g.lowercased().contains("stable") {
+            return "Stable • Low Spike"
+        }
+        if g.lowercased().contains("moderate") {
+            return "Moderate • Gentle Rise"
+        }
+        return "Elevated Spike"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            // Header
             HStack {
                 HStack(spacing: 6) {
-                    Image(systemName: "bolt.heart.fill")
+                    Image(systemName: "waveform.path.ecg")
+                        .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(Color(hex: "4CD964"))
-                    Text("Satiety & Bio-Feedback")
+                    Text("Satiety & Energy")
                         .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(colorScheme == .light ? .black : .white)
                 }
                 Spacer()
-                Text("\(log.resolvedSatietyScore)/10 Fullness")
-                    .font(.system(size: 13, weight: .bold))
+                Text(fullnessLevelText)
+                    .font(.system(size: 12, weight: .bold))
                     .foregroundColor(Color(hex: "4CD964"))
             }
             
-            // Fullness bar
+            // Fullness Progress Gauge
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.08))
                     Capsule()
-                        .fill(
-                            LinearGradient(
-                                colors: [Color(hex: "00FFD1"), Color(hex: "4CD964")],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
+                        .fill(colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.1))
+                    Capsule()
+                        .fill(Color(hex: "4CD964"))
                         .frame(width: geo.size.width * CGFloat(log.resolvedSatietyScore) / 10.0)
                 }
             }
-            .frame(height: 8)
+            .frame(height: 6)
             
-            HStack(spacing: 10) {
-                // Energy Duration
-                HStack(spacing: 8) {
-                    Image(systemName: "battery.100.bolt")
-                        .font(.system(size: 15))
-                        .foregroundColor(Color(hex: "F5C842"))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Energy Duration")
-                            .font(.system(size: 10))
-                            .foregroundColor(Color.white.opacity(0.45))
-                        Text(log.resolvedEnergyDuration)
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundColor(.white)
+            // 3 Glanceable Metric Telemetry Tiles
+            HStack(spacing: 8) {
+                // 1. Fullness
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "fork.knife")
+                            .font(.system(size: 11))
+                            .foregroundColor(Color(hex: "4CD964"))
+                        Text("Fullness")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
                     }
+                    Text("\(log.resolvedSatietyScore)/10")
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundColor(colorScheme == .light ? .black : .white)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(10)
-                .background(Color.white.opacity(0.04))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(colorScheme == .light ? Color.black.opacity(0.04) : Color.white.opacity(0.05))
                 .cornerRadius(12)
                 
-                // Glycemic Spike
-                HStack(spacing: 8) {
-                    Image(systemName: "waveform.path.ecg")
-                        .font(.system(size: 15))
-                        .foregroundColor(Color(hex: "5EB8FF"))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Glucose Curve")
-                            .font(.system(size: 10))
-                            .foregroundColor(Color.white.opacity(0.45))
-                        Text(log.resolvedGlycemicImpact)
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundColor(.white)
+                // 2. Energy Sustained (Battery)
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "battery.100.bolt")
+                            .font(.system(size: 11))
+                            .foregroundColor(Color(hex: "F5C842"))
+                        Text("Sustained")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
                     }
+                    Text(cleanEnergyDuration)
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .foregroundColor(colorScheme == .light ? .black : .white)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(10)
-                .background(Color.white.opacity(0.04))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(colorScheme == .light ? Color.black.opacity(0.04) : Color.white.opacity(0.05))
+                .cornerRadius(12)
+                
+                // 3. Glucose Curve
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "waveform.path.ecg")
+                            .font(.system(size: 11))
+                            .foregroundColor(Color(hex: "5EB8FF"))
+                        Text("Glucose")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
+                    }
+                    Text(cleanGlucoseStatus)
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundColor(colorScheme == .light ? .black : .white)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(colorScheme == .light ? Color.black.opacity(0.04) : Color.white.opacity(0.05))
                 .cornerRadius(12)
             }
         }
-        .padding(18)
-        .background(Color.white.opacity(0.05))
+        .padding(16)
+        .background(colorScheme == .light ? Color(uiColor: .secondarySystemBackground) : Color.white.opacity(0.05))
         .cornerRadius(18)
     }
 }
@@ -725,8 +731,8 @@ struct MealVoiceRefineSheet: View {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Image(systemName: "mic.fill")
-                                    .foregroundColor(Color(hex: "00FFD1"))
-                                Text("1-Tap Voice Refine")
+                                    .foregroundColor(.white)
+                                Text("Voice & AI Refine")
                                     .font(.system(size: 16, weight: .bold))
                                     .foregroundColor(.white)
                             }
@@ -745,26 +751,26 @@ struct MealVoiceRefineSheet: View {
                                 ZStack {
                                     if isRecording {
                                         Circle()
-                                            .fill(Color(hex: "00FFD1").opacity(0.18))
+                                            .fill(Color.red.opacity(0.18))
                                             .frame(width: 100, height: 100)
                                             .scaleEffect(1.2)
                                             .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: isRecording)
                                     }
                                     
                                     Circle()
-                                        .fill(isRecording ? Color(hex: "00FFD1") : Color.white.opacity(0.1))
+                                        .fill(isRecording ? Color.red : Color.white.opacity(0.12))
                                         .frame(width: 74, height: 74)
-                                        .shadow(color: isRecording ? Color(hex: "00FFD1").opacity(0.5) : .clear, radius: 12)
+                                        .shadow(color: isRecording ? Color.red.opacity(0.4) : .clear, radius: 12)
                                     
                                     Image(systemName: isRecording ? "stop.fill" : "mic.fill")
                                         .font(.system(size: 28, weight: .bold))
-                                        .foregroundColor(isRecording ? .black : .white)
+                                        .foregroundColor(.white)
                                 }
                             }
                             
                             Text(isRecording ? "Listening... Speak now" : "Tap mic to speak adjustment")
                                 .font(.system(size: 12, weight: .semibold))
-                                .foregroundColor(isRecording ? Color(hex: "00FFD1") : Color.white.opacity(0.45))
+                                .foregroundColor(isRecording ? Color.red : Color.white.opacity(0.45))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
@@ -792,7 +798,7 @@ struct MealVoiceRefineSheet: View {
                                         } else {
                                             Image(systemName: "arrow.up.circle.fill")
                                                 .font(.system(size: 32, weight: .bold))
-                                                .foregroundColor(Color(hex: "00FFD1"))
+                                                .foregroundColor(.white)
                                         }
                                     }
                                     .frame(width: 44, height: 44)
@@ -1006,12 +1012,18 @@ struct IngredientEditSheet: View {
     @Binding var foodLog: FoodLog
     @Environment(\.dismiss) var dismiss
 
-    @State private var editableIngredients: [FoodIngredient] = []
+    @State private var editableIngredients: [FoodIngredient]
     @State private var correctionText: String = ""
     @State private var isReanalyzing = false
     @State private var showCorrectionField = false
     @State private var reanalysisError: String? = nil
+    @State private var showVoiceRefine = false
     @FocusState private var correctionFocused: Bool
+
+    init(foodLog: Binding<FoodLog>) {
+        self._foodLog = foodLog
+        self._editableIngredients = State(initialValue: foodLog.wrappedValue.ingredients ?? [])
+    }
 
     var body: some View {
         NavigationView {
@@ -1021,9 +1033,41 @@ struct IngredientEditSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
 
+                        // MARK: Refine with Voice / AI (Apple secondary style)
+                        Button(action: { showVoiceRefine = true }) {
+                            HStack(spacing: 12) {
+                                Image(systemName: "waveform")
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundColor(.white)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Refine with Voice or AI")
+                                        .font(.system(size: 15, weight: .semibold))
+                                        .foregroundColor(.white)
+                                    Text("Speak adjustments (e.g. \"ate half\", \"+1 tbsp olive oil\")")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(Color.white.opacity(0.5))
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundColor(Color.white.opacity(0.3))
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 14)
+                            .background(Color.white.opacity(0.08))
+                            .cornerRadius(16)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                            )
+                        }
+                        .sheet(isPresented: $showVoiceRefine) {
+                            MealVoiceRefineSheet(foodLog: $foodLog)
+                        }
+
                         // MARK: AI Correction Card
                         VStack(alignment: .leading, spacing: 12) {
-                            Label("Tell the AI what's wrong", systemImage: "wand.and.stars")
+                            Label("Type Meal Correction", systemImage: "pencil.line")
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundColor(Color.white.opacity(0.6))
 
@@ -1125,7 +1169,12 @@ struct IngredientEditSheet: View {
             }
         }
         .onAppear {
-            editableIngredients = foodLog.ingredients ?? []
+            if editableIngredients.isEmpty {
+                editableIngredients = foodLog.ingredients ?? []
+            }
+        }
+        .onChange(of: foodLog) { _, updatedLog in
+            editableIngredients = updatedLog.ingredients ?? []
         }
     }
 

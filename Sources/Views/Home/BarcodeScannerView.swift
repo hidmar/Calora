@@ -57,7 +57,7 @@ struct BarcodeScannerView: View {
                     }) {
                         Image(systemName: isTorchOn ? "flashlight.on.fill" : "flashlight.off.fill")
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(isTorchOn ? Color(hex: "00FFD1") : .white)
+                            .foregroundColor(isTorchOn ? Color(hex: "F5C842") : .white)
                             .frame(width: 44, height: 44)
                             .background(.ultraThinMaterial)
                             .clipShape(Circle())
@@ -255,13 +255,13 @@ struct BarcodeScannerView: View {
 struct BarcodeReticleView: View {
     var body: some View {
         ZStack {
-            // High-tech corner brackets
+            // Cupertino white corner brackets
             GeometryReader { geo in
                 let w = geo.size.width
                 let h = geo.size.height
                 let len: CGFloat = 24
-                let stroke: CGFloat = 3.5
-                let col = Color(hex: "00FFD1")
+                let stroke: CGFloat = 2.5
+                let col = Color.white.opacity(0.85)
                 
                 // Top Left
                 Path { p in
@@ -292,12 +292,7 @@ struct BarcodeReticleView: View {
                 }.stroke(col, style: StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round))
             }
             .frame(width: 280, height: 180)
-            .shadow(color: Color(hex: "00FFD1").opacity(0.6), radius: 8)
-            
-            // Sweeping neon laser
-            LaserScannerView()
-                .frame(width: 270, height: 170)
-                .clipped()
+            .shadow(color: Color.black.opacity(0.35), radius: 6)
         }
     }
 }

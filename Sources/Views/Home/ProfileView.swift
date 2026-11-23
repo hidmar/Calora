@@ -7,6 +7,7 @@ struct ProfileView: View {
     @AppStorage("userName")            private var userName: String = "Alex"
     @State private var profileImageManager = ProfileImageManager.shared
     @State private var appearance = AppearanceManager.shared
+    @Environment(\.colorScheme) private var colorScheme
 
     // Biometrics
     @AppStorage("userHeight")    private var height: Double = 180.0
@@ -45,7 +46,7 @@ struct ProfileView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color(hex: "0D0D0F").ignoresSafeArea()
+                (colorScheme == .light ? Color(uiColor: .systemGroupedBackground) : Color(hex: "0D0D0F")).ignoresSafeArea()
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 0) {
@@ -66,23 +67,23 @@ struct ProfileView: View {
                                                 .scaledToFill()
                                         } else {
                                             ZStack {
-                                                Color.white.opacity(0.1)
+                                                colorScheme == .light ? Color.black.opacity(0.06) : Color.white.opacity(0.1)
                                                 Image(systemName: "person.fill")
                                                     .font(.system(size: 44))
-                                                    .foregroundColor(Color.white.opacity(0.4))
+                                                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.4))
                                             }
                                         }
                                     }
                                     .frame(width: 96, height: 96)
                                     .clipShape(Circle())
-                                    .overlay(Circle().stroke(Color.white.opacity(0.2), lineWidth: 2))
+                                    .overlay(Circle().stroke(colorScheme == .light ? Color.black.opacity(0.1) : Color.white.opacity(0.2), lineWidth: 2))
 
                                     // Camera badge
                                     Image(systemName: "camera.fill")
                                         .font(.system(size: 12, weight: .semibold))
-                                        .foregroundColor(.black)
+                                        .foregroundColor(colorScheme == .light ? .white : .black)
                                         .frame(width: 28, height: 28)
-                                        .background(Color.white)
+                                        .background(colorScheme == .light ? Color.black : Color.white)
                                         .clipShape(Circle())
                                         .offset(x: 2, y: 2)
                                 }
@@ -104,7 +105,7 @@ struct ProfileView: View {
                                     TextField("Your name", text: $userName)
                                         .font(.system(size: 22, weight: .bold))
                                         .multilineTextAlignment(.center)
-                                        .foregroundColor(.white)
+                                        .foregroundColor(colorScheme == .light ? .primary : .white)
                                         .focused($isNameFieldFocused)
                                         .onSubmit { isEditingName = false }
                                         .autocorrectionDisabled()
@@ -112,7 +113,7 @@ struct ProfileView: View {
                                     Button(action: { isEditingName = true }) {
                                         Text("Welcome back, \(userName)")
                                             .font(.system(size: 22, weight: .bold))
-                                            .foregroundColor(.white)
+                                            .foregroundColor(colorScheme == .light ? .primary : .white)
                                     }
                                 }
                                 
@@ -135,14 +136,14 @@ struct ProfileView: View {
                                     .foregroundColor(Color(hex: "4CD964"))
                                 Text("Daily Health Score")
                                     .font(.subheadline)
-                                    .foregroundColor(Color.white.opacity(0.5))
+                                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
                                 Spacer()
                                 Text(String(format: "%.1f / 10", NutritionManager.shared.dailyHealthScore(logs: SupabaseManager.shared.savedLogs)))
                                     .font(.system(size: 15, weight: .bold))
                                     .foregroundColor(Color(hex: "4CD964"))
                             }
                             .padding(14)
-                            .background(Color.white.opacity(0.06))
+                            .background(colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color.white.opacity(0.06))
                             .cornerRadius(14)
                         }
                         .padding(24)
@@ -158,21 +159,21 @@ struct ProfileView: View {
                                         VStack(alignment: .leading, spacing: 6) {
                                             Text("Current Weight")
                                                 .font(.system(size: 13, weight: .semibold))
-                                                .foregroundColor(Color.white.opacity(0.5))
+                                                .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
                                             HStack(alignment: .firstTextBaseline, spacing: 2) {
                                                 TextField("70", value: $weight, format: .number)
                                                     .keyboardType(.decimalPad)
                                                     .focused($isNumberFieldFocused)
                                                     .font(.system(size: 24, weight: .bold))
-                                                    .foregroundColor(.white)
+                                                    .foregroundColor(colorScheme == .light ? .primary : .white)
                                                 Text("kg")
                                                     .font(.system(size: 13, weight: .semibold))
-                                                    .foregroundColor(Color.white.opacity(0.5))
+                                                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
                                             }
                                         }
                                         .padding(16)
                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                        .background(Color(uiColor: .secondarySystemBackground))
+                                        .background(Color(uiColor: .secondarySystemGroupedBackground))
                                         .cornerRadius(16)
                                         
                                         // Target Weight
@@ -180,7 +181,7 @@ struct ProfileView: View {
                                             HStack {
                                                 Text("Target Weight")
                                                     .font(.system(size: 13, weight: .semibold))
-                                                    .foregroundColor(Color.white.opacity(0.5))
+                                                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
                                                 Spacer()
                                                 let delta = targetWeight - weight
                                                 if delta != 0 {
@@ -200,15 +201,15 @@ struct ProfileView: View {
                                                     .keyboardType(.decimalPad)
                                                     .focused($isNumberFieldFocused)
                                                     .font(.system(size: 24, weight: .bold))
-                                                    .foregroundColor(.white)
+                                                    .foregroundColor(colorScheme == .light ? .primary : .white)
                                                 Text("kg")
                                                     .font(.system(size: 13, weight: .semibold))
-                                                    .foregroundColor(Color.white.opacity(0.5))
+                                                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
                                             }
                                         }
                                         .padding(16)
                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                        .background(Color(uiColor: .secondarySystemBackground))
+                                        .background(Color(uiColor: .secondarySystemGroupedBackground))
                                         .cornerRadius(16)
                                     }
                                     
@@ -217,42 +218,42 @@ struct ProfileView: View {
                                         VStack(alignment: .leading, spacing: 6) {
                                             Text("Height")
                                                 .font(.system(size: 13, weight: .semibold))
-                                                .foregroundColor(Color.white.opacity(0.5))
+                                                .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
                                             HStack(alignment: .firstTextBaseline, spacing: 2) {
                                                 TextField("175", value: $height, format: .number)
                                                     .keyboardType(.decimalPad)
                                                     .focused($isNumberFieldFocused)
                                                     .font(.system(size: 24, weight: .bold))
-                                                    .foregroundColor(.white)
+                                                    .foregroundColor(colorScheme == .light ? .primary : .white)
                                                 Text("cm")
                                                     .font(.system(size: 13, weight: .semibold))
-                                                    .foregroundColor(Color.white.opacity(0.5))
+                                                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
                                             }
                                         }
                                         .padding(16)
                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                        .background(Color(uiColor: .secondarySystemBackground))
+                                        .background(Color(uiColor: .secondarySystemGroupedBackground))
                                         .cornerRadius(16)
                                         
                                         // Age
                                         VStack(alignment: .leading, spacing: 6) {
                                             Text("Age")
                                                 .font(.system(size: 13, weight: .semibold))
-                                                .foregroundColor(Color.white.opacity(0.5))
+                                                .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
                                             HStack(alignment: .firstTextBaseline, spacing: 2) {
                                                 TextField("25", value: $age, format: .number)
                                                     .keyboardType(.numberPad)
                                                     .focused($isNumberFieldFocused)
                                                     .font(.system(size: 24, weight: .bold))
-                                                    .foregroundColor(.white)
+                                                    .foregroundColor(colorScheme == .light ? .primary : .white)
                                                 Text("yrs")
                                                     .font(.system(size: 13, weight: .semibold))
-                                                    .foregroundColor(Color.white.opacity(0.5))
+                                                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.5))
                                             }
                                         }
                                         .padding(16)
                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                        .background(Color(uiColor: .secondarySystemBackground))
+                                        .background(Color(uiColor: .secondarySystemGroupedBackground))
                                         .cornerRadius(16)
                                     }
                                     // Sex Picker
@@ -298,57 +299,33 @@ struct ProfileView: View {
                                         .numericStyle()
                                         .focused($isNumberFieldFocused)
                                 }
-                                Divider().background(Color.white.opacity(0.1)).padding(.leading, 44)
+                                Divider().background(colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.1)).padding(.leading, 44)
                                 HStack {
                                     Image(systemName: "arrow.2.circlepath")
                                         .frame(width: 24, height: 24)
-                                        .foregroundColor(Color.white.opacity(0.6))
+                                        .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.6))
                                     Text("Calorie Rollover")
                                         .font(.system(size: 15))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(colorScheme == .light ? .primary : .white)
                                     Spacer()
                                     Toggle("", isOn: $enableRollover)
-                                        .tint(Color.white)
+                                        .tint(Color.primary)
                                         .labelsHidden()
                                 }
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 14)
                             }
                             
-                            ProfileSection(title: "Appearance", isGrouped: true) {
-                                // Color scheme picker
+                            ProfileSection(title: "Theme", isGrouped: true) {
                                 HStack(spacing: 12) {
                                     Image(systemName: "circle.lefthalf.filled")
                                         .frame(width: 24, height: 24)
-                                        .foregroundColor(Color.white.opacity(0.6))
-                                    Text("Color Scheme")
+                                        .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.6))
+                                    Text("Interface Theme")
                                         .font(.system(size: 15))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(colorScheme == .light ? .primary : .white)
                                     Spacer()
                                     AppearancePicker(selection: $appearance.colorSchemeRaw)
-                                }
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 14)
-
-                                Divider().background(Color.white.opacity(0.1)).padding(.leading, 44)
-
-                                // Liquid Glass toggle
-                                HStack(spacing: 12) {
-                                    Image(systemName: "sparkles")
-                                        .frame(width: 24, height: 24)
-                                        .foregroundColor(Color(hex: "00FFD1"))
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text("Liquid Glass")
-                                            .font(.system(size: 15))
-                                            .foregroundColor(.white)
-                                        Text("Glassmorphism effects on cards")
-                                            .font(.system(size: 12))
-                                            .foregroundColor(Color.white.opacity(0.4))
-                                    }
-                                    Spacer()
-                                    Toggle("", isOn: $appearance.useLiquidGlass)
-                                        .tint(Color(hex: "00FFD1"))
-                                        .labelsHidden()
                                 }
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 14)
@@ -359,25 +336,25 @@ struct ProfileView: View {
                                     HStack {
                                         Image(systemName: "camera.viewfinder")
                                             .frame(width: 24, height: 24)
-                                            .foregroundColor(Color(hex: "00FFD1"))
+                                            .foregroundColor(colorScheme == .light ? Color.primary : Color.white)
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text("Lock Screen & Camera Control")
                                                 .font(.system(size: 15))
-                                                .foregroundColor(.white)
+                                                .foregroundColor(colorScheme == .light ? .primary : .white)
                                             Text("iOS 18 Controls, Action Button, Siri")
                                                 .font(.system(size: 12))
-                                                .foregroundColor(Color.white.opacity(0.4))
+                                                .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.4))
                                         }
                                         Spacer()
                                         Image(systemName: "chevron.right")
                                             .font(.caption.bold())
-                                            .foregroundColor(Color.white.opacity(0.3))
+                                            .foregroundColor(colorScheme == .light ? Color(uiColor: .tertiaryLabel) : Color.white.opacity(0.3))
                                     }
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 14)
                                 }
                                 
-                                Divider().background(Color.white.opacity(0.1)).padding(.leading, 44)
+                                Divider().background(colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.1)).padding(.leading, 44)
                                 
                                 Button(action: {
                                     NavigationCoordinator.shared.openScanner()
@@ -388,11 +365,11 @@ struct ProfileView: View {
                                             .foregroundColor(Color(hex: "F5C842"))
                                         Text("Test Instant Scanner (Deep Link)")
                                             .font(.system(size: 15))
-                                            .foregroundColor(.white)
+                                            .foregroundColor(colorScheme == .light ? .primary : .white)
                                         Spacer()
                                         Text("calora://scan")
                                             .font(.system(size: 11, design: .monospaced))
-                                            .foregroundColor(Color.white.opacity(0.4))
+                                            .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.4))
                                     }
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 14)
@@ -404,32 +381,32 @@ struct ProfileView: View {
                                     HStack {
                                         Image(systemName: "creditcard.fill")
                                             .frame(width: 24, height: 24)
-                                            .foregroundColor(Color.white.opacity(0.6))
+                                            .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.6))
                                         Text("Manage Subscription")
                                             .font(.system(size: 15))
-                                            .foregroundColor(.white)
+                                            .foregroundColor(colorScheme == .light ? .primary : .white)
                                         Spacer()
                                         Image(systemName: "chevron.right")
                                             .font(.caption.bold())
-                                            .foregroundColor(Color.white.opacity(0.3))
+                                            .foregroundColor(colorScheme == .light ? Color(uiColor: .tertiaryLabel) : Color.white.opacity(0.3))
                                     }
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 14)
                                 }
                                 
-                                Divider().background(Color.white.opacity(0.1)).padding(.leading, 44)
+                                Divider().background(colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.1)).padding(.leading, 44)
                                 Button(action: { showCouponAlert = true }) {
                                     HStack {
                                         Image(systemName: "gift.fill")
                                             .frame(width: 24, height: 24)
-                                            .foregroundColor(Color.white.opacity(0.6))
+                                            .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.6))
                                         Text("Redeem Coupon")
                                             .font(.system(size: 15))
-                                            .foregroundColor(.white)
+                                            .foregroundColor(colorScheme == .light ? .primary : .white)
                                         Spacer()
                                         Image(systemName: "chevron.right")
                                             .font(.caption.bold())
-                                            .foregroundColor(Color.white.opacity(0.3))
+                                            .foregroundColor(colorScheme == .light ? Color(uiColor: .tertiaryLabel) : Color.white.opacity(0.3))
                                     }
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 14)
@@ -507,14 +484,14 @@ struct ProfileView: View {
                 Text("You now have lifetime premium access!")
             }
         }
-        .onChange(of: weight) { _ in NutritionManager.shared.recalculateTargets() }
-        .onChange(of: height) { _ in NutritionManager.shared.recalculateTargets() }
-        .onChange(of: age) { _ in NutritionManager.shared.recalculateTargets() }
-        .onChange(of: userSex) { _ in NutritionManager.shared.recalculateTargets() }
-        .onChange(of: activityLevel) { _ in NutritionManager.shared.recalculateTargets() }
-        .onChange(of: weeklyGoal) { _ in NutritionManager.shared.recalculateTargets() }
-        .onChange(of: macroSplit) { _ in NutritionManager.shared.recalculateTargets() }
-        .onChange(of: userName) { _ in Task.detached { await SupabaseManager.shared.saveProfile() } }
+        .onChange(of: weight) { _, _ in NutritionManager.shared.recalculateTargets() }
+        .onChange(of: height) { _, _ in NutritionManager.shared.recalculateTargets() }
+        .onChange(of: age) { _, _ in NutritionManager.shared.recalculateTargets() }
+        .onChange(of: userSex) { _, _ in NutritionManager.shared.recalculateTargets() }
+        .onChange(of: activityLevel) { _, _ in NutritionManager.shared.recalculateTargets() }
+        .onChange(of: weeklyGoal) { _, _ in NutritionManager.shared.recalculateTargets() }
+        .onChange(of: macroSplit) { _, _ in NutritionManager.shared.recalculateTargets() }
+        .onChange(of: userName) { _, _ in Task.detached { await SupabaseManager.shared.saveProfile() } }
     }
 }
 
@@ -522,6 +499,7 @@ struct ProfileView: View {
 
 struct AppearancePicker: View {
     @Binding var selection: String
+    @Environment(\.colorScheme) private var colorScheme
 
     private let options: [(label: String, value: String, icon: String)] = [
         ("Dark",   "dark",   "moon.fill"),
@@ -533,7 +511,10 @@ struct AppearancePicker: View {
         HStack(spacing: 4) {
             ForEach(options, id: \.value) { option in
                 let isSelected = selection == option.value
-                Button(action: { selection = option.value }) {
+                Button(action: {
+                    HapticManager.shared.soft()
+                    selection = option.value
+                }) {
                     HStack(spacing: 4) {
                         Image(systemName: option.icon)
                             .font(.system(size: 10, weight: .semibold))
@@ -542,8 +523,16 @@ struct AppearancePicker: View {
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(isSelected ? Color.white.opacity(0.15) : Color.clear)
-                    .foregroundColor(isSelected ? .white : Color.white.opacity(0.4))
+                    .background(
+                        isSelected
+                            ? (colorScheme == .light ? Color.black.opacity(0.1) : Color.white.opacity(0.15))
+                            : Color.clear
+                    )
+                    .foregroundColor(
+                        isSelected
+                            ? (colorScheme == .light ? .black : .white)
+                            : (colorScheme == .light ? Color.secondary : Color.white.opacity(0.4))
+                    )
                     .cornerRadius(8)
                     .animation(.easeInOut(duration: 0.15), value: selection)
                 }
@@ -551,7 +540,7 @@ struct AppearancePicker: View {
             }
         }
         .padding(4)
-        .background(Color.white.opacity(0.06))
+        .background(colorScheme == .light ? Color.black.opacity(0.05) : Color.white.opacity(0.06))
         .cornerRadius(10)
     }
 }
@@ -560,6 +549,7 @@ struct AppearancePicker: View {
 struct ProfileSection<Content: View>: View {
     let title: String
     var isGrouped: Bool = false
+    @Environment(\.colorScheme) private var colorScheme
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -567,7 +557,7 @@ struct ProfileSection<Content: View>: View {
             if !title.isEmpty {
                 Text(title.uppercased())
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(Color.white.opacity(0.35))
+                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.35))
                     .padding(.horizontal, 20)
                     .padding(.top, 24)
                     .padding(.bottom, 8)
@@ -576,7 +566,7 @@ struct ProfileSection<Content: View>: View {
                 VStack(spacing: 0) {
                     content
                 }
-                .background(Color(uiColor: .secondarySystemBackground))
+                .background(Color(uiColor: .secondarySystemGroupedBackground))
                 .cornerRadius(16)
                 .padding(.horizontal, 20)
             } else {
@@ -590,6 +580,7 @@ struct ProfileSection<Content: View>: View {
 struct ProfileRow<Content: View>: View {
     var icon: String? = nil
     let label: String
+    @Environment(\.colorScheme) private var colorScheme
     @ViewBuilder let trailing: Content
 
     var body: some View {
@@ -597,11 +588,11 @@ struct ProfileRow<Content: View>: View {
             if let icon = icon {
                 Image(systemName: icon)
                     .frame(width: 24, height: 24)
-                    .foregroundColor(Color.white.opacity(0.6))
+                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.6))
             }
             Text(label)
                 .font(.system(size: 15))
-                .foregroundColor(.white)
+                .foregroundColor(colorScheme == .light ? .primary : .white)
             Spacer()
             trailing
         }
@@ -615,17 +606,18 @@ struct ProfilePickerRow: View {
     let label: String
     @Binding var selection: String
     let options: [String]
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         HStack(spacing: 12) {
             if let icon = icon {
                 Image(systemName: icon)
                     .frame(width: 24, height: 24)
-                    .foregroundColor(Color.white.opacity(0.6))
+                    .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.6))
             }
             Text(label)
                 .font(.system(size: 15))
-                .foregroundColor(.white)
+                .foregroundColor(colorScheme == .light ? .primary : .white)
             Spacer()
             Menu {
                 Picker("", selection: $selection) {
@@ -635,13 +627,13 @@ struct ProfilePickerRow: View {
                 HStack(spacing: 6) {
                     Text(selection)
                         .font(.system(size: 15))
-                        .foregroundColor(Color.white.opacity(0.6))
+                        .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.6))
                         .lineLimit(1)
                         .layoutPriority(1)
                     
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: 10, weight: .semibold))
-                        .foregroundColor(Color.white.opacity(0.4))
+                        .foregroundColor(colorScheme == .light ? Color(uiColor: .tertiaryLabel) : Color.white.opacity(0.4))
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }

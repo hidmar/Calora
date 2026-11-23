@@ -188,13 +188,13 @@ struct FoodLog: Identifiable, Codable, Hashable {
             return tip
         }
         if protein >= 35 {
-            return "Excellent protein density to fuel muscle recovery and satiety. You could sprinkle 1 tbsp of chia seeds or pumpkin seeds for extra dietary fiber and healthy omega-3s!"
+            return "Solid protein hit here! Next time toss in a spoonful of chia seeds or leafy greens for extra fiber and you're golden. 💪"
         } else if (fiber ?? 0) >= 8 {
-            return "Incredible fiber intake! This promotes steady gut microbiome health and prevents glucose spikes. Remember to drink plenty of water to optimize digestion."
+            return "Love the high fiber here—this will keep your digestion and blood sugar rock solid today. Drink plenty of water and enjoy the energy! ⚡"
         } else if calories > 700 {
-            return "Substantial energy meal! Pairing with a light 10-minute post-meal walk can help blunt the postprandial glucose curve and boost metabolic uptake."
+            return "Hefty meal to refuel! A light 10-minute walk afterwards will keep your energy clean without an afternoon crash. 🚶‍♂️"
         } else {
-            return "Great balance of macros! For a quick micronutrient upgrade, try topping with a pinch of hemp seeds or a handful of fresh spinach."
+            return "Great balanced plate! If you want extra sustained energy, toss a few pumpkin seeds or avocado slices on top next time. 🙌"
         }
     }
     

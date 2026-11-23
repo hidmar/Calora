@@ -29,25 +29,6 @@ struct FoodLogDetailView: View {
                                 .foregroundColor(Color.white.opacity(0.45))
                         }
                         
-                        // Scale Calibration Badge
-                        HStack(spacing: 6) {
-                            Image(systemName: "camera.metering.matrix")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(Color(hex: "00FFD1"))
-                            Text(log.resolvedScaleReference)
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundColor(Color.white.opacity(0.75))
-                            Spacer()
-                            Text("Calibrated")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundColor(Color(hex: "00FFD1"))
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(Color(hex: "00FFD1").opacity(0.08))
-                        .cornerRadius(12)
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(hex: "00FFD1").opacity(0.2), lineWidth: 1))
-                        
                         // Hero Calories & Total Weight Callout
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {

@@ -1,6 +1,42 @@
 import WidgetKit
 import SwiftUI
 
+// MARK: - Unified Design Tokens
+
+fileprivate enum CaloraTheme {
+    static let canvasBackground = Color(hex: "0D0D0F")
+    static let protein = Color(hex: "FF7A7A") // Coral Red
+    static let carbs = Color(hex: "F5C842")   // Warm Amber
+    static let fat = Color(hex: "5EB8FF")     // Sky Blue
+    static let flame = Color(hex: "F5C842")   // Flame Amber
+}
+
+fileprivate extension Color {
+    init(hex: String) {
+        let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var int: UInt64 = 0
+        Scanner(string: hex).scanHexInt64(&int)
+        let a, r, g, b: UInt64
+        switch hex.count {
+        case 3:
+            (a, r, g, b) = (255, (int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
+        case 6:
+            (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
+        case 8:
+            (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
+        default:
+            (a, r, g, b) = (255, 0, 0, 0)
+        }
+        self.init(
+            .sRGB,
+            red: Double(r) / 255,
+            green: Double(g) / 255,
+            blue: Double(b) / 255,
+            opacity: Double(a) / 255
+        )
+    }
+}
+
 struct CaloraWidgetEntry: TimelineEntry {
     let date: Date
     let caloriesConsumed: Int
@@ -97,7 +133,7 @@ struct CaloraSmallWidgetView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "flame.fill")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(Color(red: 0.0, green: 1.0, blue: 0.88))
+                        .foregroundColor(CaloraTheme.flame)
                     Text("CALORA")
                         .font(.system(size: 11, weight: .black, design: .rounded))
                         .foregroundColor(.white)
@@ -111,7 +147,7 @@ struct CaloraSmallWidgetView: View {
                     Circle()
                         .trim(from: 0, to: entry.progress)
                         .stroke(
-                            Color(red: 0.0, green: 1.0, blue: 0.88),
+                            CaloraTheme.flame,
                             style: StrokeStyle(lineWidth: 3, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
@@ -143,7 +179,7 @@ struct CaloraSmallWidgetView: View {
             .foregroundColor(.black)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
-            .background(Color(red: 0.0, green: 1.0, blue: 0.88))
+            .background(Color.white)
             .clipShape(Capsule())
         }
         .padding(14)
@@ -161,7 +197,7 @@ struct CaloraMediumWidgetView: View {
                 HStack(spacing: 5) {
                     Image(systemName: "flame.fill")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(Color(red: 0.0, green: 1.0, blue: 0.88))
+                        .foregroundColor(CaloraTheme.flame)
                     Text("CALORA")
                         .font(.system(size: 11, weight: .black, design: .rounded))
                         .foregroundColor(.white)
@@ -189,7 +225,7 @@ struct CaloraMediumWidgetView: View {
                     .foregroundColor(.black)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(Color(red: 0.0, green: 1.0, blue: 0.88))
+                    .background(Color.white)
                     .clipShape(Capsule())
                 }
             }
@@ -209,21 +245,21 @@ struct CaloraMediumWidgetView: View {
                     name: "Protein",
                     current: entry.protein,
                     goal: entry.proteinGoal,
-                    color: Color(red: 0.0, green: 1.0, blue: 0.88)
+                    color: CaloraTheme.protein
                 )
                 
                 WidgetMacroRow(
                     name: "Carbs",
                     current: entry.carbs,
                     goal: entry.carbsGoal,
-                    color: Color(red: 1.0, green: 0.62, blue: 0.04)
+                    color: CaloraTheme.carbs
                 )
                 
                 WidgetMacroRow(
                     name: "Fat",
                     current: entry.fat,
                     goal: entry.fatGoal,
-                    color: Color(red: 1.0, green: 0.22, blue: 0.37)
+                    color: CaloraTheme.fat
                 )
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -278,10 +314,10 @@ struct CaloraHomeWidget: Widget {
         StaticConfiguration(kind: kind, provider: CaloraTimelineProvider()) { entry in
             if #available(iOS 17.0, *) {
                 CaloraWidgetEntryView(entry: entry)
-                    .containerBackground(Color(red: 0.05, green: 0.05, blue: 0.07), for: .widget)
+                    .containerBackground(CaloraTheme.canvasBackground, for: .widget)
             } else {
                 CaloraWidgetEntryView(entry: entry)
-                    .background(Color(red: 0.05, green: 0.05, blue: 0.07))
+                    .background(CaloraTheme.canvasBackground)
             }
         }
         .configurationDisplayName("Calora Nutrition")
