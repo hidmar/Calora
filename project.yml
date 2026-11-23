@@ -61,7 +61,7 @@ targets:
     info:
       path: CaloraWidgets/Info.plist
       properties:
-        CFBundleDisplayName: "Calora Controls"
+        CFBundleDisplayName: "Calora"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

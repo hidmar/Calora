@@ -26,8 +26,26 @@ struct MainTabView: View {
         }
         .tint(.white)
         .preferredColorScheme(appearance.preferredColorScheme)
+        .fullScreenCover(isPresented: $coordinator.showCameraScanner) {
+            MainScreen()
+        }
+        .fullScreenCover(isPresented: $coordinator.showVoiceLog) {
+            VoiceLogView()
+        }
+        .fullScreenCover(isPresented: $coordinator.showBarcodeScanner) {
+            BarcodeScannerView()
+        }
+        .fullScreenCover(isPresented: $coordinator.showQuickText) {
+            QuickTextView()
+        }
         .onAppear {
             NotificationManager.shared.requestAuthorizationAndSchedule()
+            if coordinator.pendingDestination == "scan" || coordinator.showCameraScanner {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    coordinator.showCameraScanner = true
+                    coordinator.pendingDestination = nil
+                }
+            }
         }
     }
 }

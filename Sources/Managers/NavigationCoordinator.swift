@@ -10,6 +10,7 @@ final class NavigationCoordinator: @unchecked Sendable {
     var showVoiceLog: Bool = false
     var showBarcodeScanner: Bool = false
     var showQuickText: Bool = false
+    var pendingDestination: String? = nil
     
     private init() {}
     
@@ -19,8 +20,15 @@ final class NavigationCoordinator: @unchecked Sendable {
         showVoiceLog = false
         showBarcodeScanner = false
         showQuickText = false
-        showCameraScanner = true
-        HapticManager.shared.action()
+        pendingDestination = "scan"
+        
+        // Reset and trigger presentation with a slight delay so SwiftUI registers state transition
+        showCameraScanner = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            self.showCameraScanner = true
+            self.pendingDestination = nil
+            HapticManager.shared.action()
+        }
     }
     
     @MainActor
@@ -29,8 +37,14 @@ final class NavigationCoordinator: @unchecked Sendable {
         showCameraScanner = false
         showBarcodeScanner = false
         showQuickText = false
-        showVoiceLog = true
-        HapticManager.shared.action()
+        pendingDestination = "voice"
+        
+        showVoiceLog = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            self.showVoiceLog = true
+            self.pendingDestination = nil
+            HapticManager.shared.action()
+        }
     }
     
     @MainActor
@@ -39,8 +53,14 @@ final class NavigationCoordinator: @unchecked Sendable {
         showCameraScanner = false
         showVoiceLog = false
         showQuickText = false
-        showBarcodeScanner = true
-        HapticManager.shared.action()
+        pendingDestination = "barcode"
+        
+        showBarcodeScanner = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            self.showBarcodeScanner = true
+            self.pendingDestination = nil
+            HapticManager.shared.action()
+        }
     }
     
     @MainActor
@@ -49,8 +69,14 @@ final class NavigationCoordinator: @unchecked Sendable {
         showCameraScanner = false
         showVoiceLog = false
         showBarcodeScanner = false
-        showQuickText = true
-        HapticManager.shared.action()
+        pendingDestination = "text"
+        
+        showQuickText = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            self.showQuickText = true
+            self.pendingDestination = nil
+            HapticManager.shared.action()
+        }
     }
     
     @MainActor

@@ -8,9 +8,9 @@ struct ScanMealIntent: AppIntent {
     static var openAppWhenRun: Bool = true
     
     @MainActor
-    func perform() async throws -> some IntentResult {
+    func perform() async throws -> some IntentResult & OpensIntent {
         NavigationCoordinator.shared.openScanner()
-        return .result()
+        return .result(opensIntent: OpenURLIntent(URL(string: "calora://scan")!))
     }
 }
 
@@ -23,9 +23,9 @@ struct VoiceLogMealIntent: AppIntent {
     static var openAppWhenRun: Bool = true
     
     @MainActor
-    func perform() async throws -> some IntentResult {
+    func perform() async throws -> some IntentResult & OpensIntent {
         NavigationCoordinator.shared.openVoice()
-        return .result()
+        return .result(opensIntent: OpenURLIntent(URL(string: "calora://voice")!))
     }
 }
 
@@ -35,9 +35,9 @@ struct ScanBarcodeIntent: AppIntent {
     static var openAppWhenRun: Bool = true
     
     @MainActor
-    func perform() async throws -> some IntentResult {
+    func perform() async throws -> some IntentResult & OpensIntent {
         NavigationCoordinator.shared.openBarcode()
-        return .result()
+        return .result(opensIntent: OpenURLIntent(URL(string: "calora://barcode")!))
     }
 }
 

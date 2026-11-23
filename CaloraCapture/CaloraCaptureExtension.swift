@@ -70,6 +70,9 @@ struct CaloraLockedCaptureView: View {
         .onTapGesture {
             launchApp()
         }
+        .onAppear {
+            launchApp()
+        }
     }
 
     private func launchApp() {

@@ -243,18 +243,6 @@ struct DashboardView: View {
             .sheet(isPresented: $showProfileSheet) {
                 ProfileView()
             }
-            .fullScreenCover(isPresented: $coordinator.showCameraScanner) {
-                MainScreen()
-            }
-            .fullScreenCover(isPresented: $coordinator.showVoiceLog) {
-                VoiceLogView()
-            }
-            .fullScreenCover(isPresented: $coordinator.showBarcodeScanner) {
-                BarcodeScannerView()
-            }
-            .fullScreenCover(isPresented: $coordinator.showQuickText) {
-                QuickTextView()
-            }
             .fullScreenCover(isPresented: $showResults) {
                 if let result = AIManager.shared.currentResult {
                     ResultsView(foodLog: result)

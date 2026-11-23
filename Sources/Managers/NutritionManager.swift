@@ -1,5 +1,8 @@
 import Foundation
 import SwiftUI
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
 
 @MainActor
 @Observable
@@ -142,6 +145,34 @@ class NutritionManager {
         let c = todayLogs.reduce(0) { $0 + $1.carbs }
         let f = todayLogs.reduce(0) { $0 + $1.fat }
         return (p, c, f)
+    }
+    
+    // MARK: - Widget Synchronization
+    func syncToWidget(logs: [FoodLog]) {
+        let todayLogs = logs.filter { Calendar.current.isDateInToday($0.date) }
+        let cal = todayLogs.reduce(0) { $0 + $1.calories }
+        let p = todayLogs.reduce(0) { $0 + $1.protein }
+        let c = todayLogs.reduce(0) { $0 + $1.carbs }
+        let f = todayLogs.reduce(0) { $0 + $1.fat }
+        let goal = baseCalorieTarget
+        let pGoal = baseProtein
+        let cGoal = baseCarbs
+        let fGoal = baseFat
+
+        let groupDefaults = UserDefaults(suiteName: "group.com.hidegmark.Calora") ?? UserDefaults.standard
+        groupDefaults.set(cal, forKey: "widget_today_calories")
+        groupDefaults.set(goal, forKey: "widget_calorie_goal")
+        groupDefaults.set(p, forKey: "widget_today_protein")
+        groupDefaults.set(pGoal, forKey: "widget_protein_goal")
+        groupDefaults.set(c, forKey: "widget_today_carbs")
+        groupDefaults.set(cGoal, forKey: "widget_carbs_goal")
+        groupDefaults.set(f, forKey: "widget_today_fat")
+        groupDefaults.set(fGoal, forKey: "widget_fat_goal")
+        groupDefaults.set(Date().timeIntervalSince1970, forKey: "widget_last_updated")
+
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
     }
     
     // Streak Engine

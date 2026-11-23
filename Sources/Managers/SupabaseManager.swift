@@ -66,6 +66,9 @@ final class SupabaseManager: @unchecked Sendable {
             Task.detached(priority: .utility) {
                 self.saveCachedLogs(logsToCache)
             }
+            Task { @MainActor in
+                NutritionManager.shared.syncToWidget(logs: self.savedLogs)
+            }
         }
         
         if Thread.isMainThread {
@@ -157,6 +160,9 @@ final class SupabaseManager: @unchecked Sendable {
                 let logsToCache = self.savedLogs
                 Task.detached {
                     self.saveCachedLogs(logsToCache)
+                }
+                Task { @MainActor in
+                    NutritionManager.shared.syncToWidget(logs: self.savedLogs)
                 }
             }
         } catch {

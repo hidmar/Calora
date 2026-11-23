@@ -21,6 +21,7 @@
 		34E3308A849C004E5B572BDF /* CaloraCaptureExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65457470B5A57BB1FD48E773 /* CaloraCaptureExtension.swift */; };
 		3E0EC6C95C4CC120848CD207 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6F9FE6CD70D264FE6CA07A9 /* MainTabView.swift */; };
 		3E5D3F5AE130E253D19F2228 /* FavoritesQuickAddView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A3E23CA5D20F3D56369FF8 /* FavoritesQuickAddView.swift */; };
+		409749687A5DDDB97EF8C2C1 /* CaloraHomeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E14E3C220ABA0A23D9E303F /* CaloraHomeWidget.swift */; };
 		42F639C83C0E5A63B33BC1FA /* MealSuggestionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 233AD90B775E2E168092FB0D /* MealSuggestionsView.swift */; };
 		46AE3C47AFAD5985BD086BB6 /* ProgressAnalyticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC6353D65BE9A10299370C54 /* ProgressAnalyticsView.swift */; };
 		475B4BBD7F4FA863B487A676 /* VoiceLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F088E340277B25CA7915CE /* VoiceLogView.swift */; };
@@ -127,6 +128,7 @@
 		84D44DE16211A1ECFE7D34C5 /* SuperwallManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuperwallManager.swift; sourceTree = "<group>"; };
 		8A5D88F7DE427EE295E8E681 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		8C9EF2DF008CFA42EF822D2F /* ScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerView.swift; sourceTree = "<group>"; };
+		8E14E3C220ABA0A23D9E303F /* CaloraHomeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaloraHomeWidget.swift; sourceTree = "<group>"; };
 		8F200C50E776708AFCA9662D /* FoodLogDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodLogDetailView.swift; sourceTree = "<group>"; };
 		926AA204CBD678250B49B761 /* QuickTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickTextView.swift; sourceTree = "<group>"; };
 		93C4944673991AAB4A833783 /* CaloraControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaloraControls.swift; sourceTree = "<group>"; };
@@ -270,6 +272,7 @@
 			isa = PBXGroup;
 			children = (
 				93C4944673991AAB4A833783 /* CaloraControls.swift */,
+				8E14E3C220ABA0A23D9E303F /* CaloraHomeWidget.swift */,
 				D57FAA020F7D155256C2B94F /* CaloraWidgetsBundle.swift */,
 				2F81F7F3A7F83602E78266D7 /* Info.plist */,
 			);
@@ -499,6 +502,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7815C16D831A6351E3616716 /* CaloraControls.swift in Sources */,
+				409749687A5DDDB97EF8C2C1 /* CaloraHomeWidget.swift in Sources */,
 				54DE79B228BD1E088DA914E4 /* CaloraIntents.swift in Sources */,
 				0539372C48541EF3936B5D27 /* CaloraWidgetsBundle.swift in Sources */,
 				6C53A9EED86422EFF6A5D3E0 /* HapticManager.swift in Sources */,
