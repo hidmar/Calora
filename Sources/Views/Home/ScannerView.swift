@@ -48,8 +48,21 @@ class ScannerViewController: UIViewController {
         
         view.backgroundColor = UIColor.black
         captureSession = AVCaptureSession()
+        captureSession.sessionPreset = .high
         
         guard let videoCaptureDevice = AVCaptureDevice.default(for: .video) else { return }
+        do {
+            try videoCaptureDevice.lockForConfiguration()
+            if videoCaptureDevice.isFocusModeSupported(.continuousAutoFocus) {
+                videoCaptureDevice.focusMode = .continuousAutoFocus
+            }
+            if videoCaptureDevice.isAutoFocusRangeRestrictionSupported {
+                videoCaptureDevice.autoFocusRangeRestriction = .near
+            }
+            videoCaptureDevice.unlockForConfiguration()
+        } catch {
+            // Continue with default focus configuration if lock fails
+        }
         let videoInput: AVCaptureDeviceInput
         
         do {

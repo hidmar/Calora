@@ -3,6 +3,7 @@ import SwiftUI
 struct HistoryView: View {
     @State private var supabaseManager = SupabaseManager.shared
     @State private var selectedTab = 0
+    @Environment(\.colorScheme) private var colorScheme
     
     var todayLogs: [FoodLog] {
         supabaseManager.savedLogs.filter { Calendar.current.isDateInToday($0.date) }
@@ -15,7 +16,7 @@ struct HistoryView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color.black.ignoresSafeArea()
+                (colorScheme == .light ? Color(uiColor: .systemGroupedBackground) : Color(hex: "0D0D0F")).ignoresSafeArea()
                 
                 VStack {
                     Picker("View", selection: $selectedTab) {
@@ -28,7 +29,7 @@ struct HistoryView: View {
                     if selectedTab == 0 {
                         List {
                             if !todayLogs.isEmpty {
-                                Section(header: Text("Today").font(.headline).foregroundColor(.white)) {
+                                Section(header: Text("Today").font(.headline).foregroundColor(.secondary)) {
                                     ForEach(todayLogs) { log in
                                         NavigationLink(destination: FoodLogDetailView(log: log)) {
                                             FoodLogCard(log: log)
@@ -38,7 +39,7 @@ struct HistoryView: View {
                             }
                             
                             if !olderLogs.isEmpty {
-                                Section(header: Text("Older").foregroundColor(.white)) {
+                                Section(header: Text("Older").foregroundColor(.secondary)) {
                                     ForEach(olderLogs) { log in
                                         NavigationLink(destination: FoodLogDetailView(log: log)) {
                                             FoodLogCard(log: log)
@@ -68,6 +69,7 @@ struct HistoryView: View {
 
 struct FoodLogCard: View {
     let log: FoodLog
+    @Environment(\.colorScheme) private var colorScheme
     var healthEmoji: String {
         guard let s = log.healthScore else { return "➖" }
         if s >= 8 { return "🌟" }
@@ -119,6 +121,6 @@ struct FoodLogCard: View {
             .foregroundColor(.secondary)
         }
         .padding(.vertical, 4)
-        .listRowBackground(Color(uiColor: .secondarySystemBackground))
+        .listRowBackground(colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color(hex: "1A1A1E"))
     }
 }

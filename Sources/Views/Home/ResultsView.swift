@@ -4,6 +4,7 @@ import AVFoundation
 
 struct ResultsView: View {
     @Environment(\.dismiss) var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @State var foodLog: FoodLog
     @State private var showIngredientEditor = false
     @State private var showVoiceRefine = false
@@ -12,6 +13,13 @@ struct ResultsView: View {
     @State private var shareImage: UIImage? = nil
     @State private var showShareSheet = false
     @State private var isFavorited: Bool = false
+
+    private var canvasBg: Color {
+        colorScheme == .light ? Color(uiColor: .systemGroupedBackground) : Color(hex: "0D0D0F")
+    }
+    private var cardBg: Color {
+        colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color(hex: "1A1A1E")
+    }
 
     // Computed scaled values
     var scaledCalories: Int   { Int(Double(foodLog.calories)  * servingMultiplier) }
@@ -29,7 +37,7 @@ struct ResultsView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color(hex: "0D0D0F").ignoresSafeArea()
+            canvasBg.ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
@@ -84,7 +92,7 @@ struct ResultsView: View {
 
                         // Gradient fade at bottom of hero
                         LinearGradient(
-                            colors: [Color(hex: "0D0D0F"), .clear],
+                            colors: [canvasBg, .clear],
                             startPoint: .bottom,
                             endPoint: .center
                         )
@@ -127,11 +135,11 @@ struct ResultsView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(foodLog.name)
                                 .font(.system(size: 28, weight: .bold))
-                                .foregroundColor(.white)
+                                .foregroundColor(.primary)
                             HStack {
                                 Text(relativeTime(foodLog.date))
                                     .font(.subheadline)
-                                    .foregroundColor(Color.white.opacity(0.4))
+                                    .foregroundColor(.secondary)
                                 Spacer()
                                 // Serving stepper
                                 HStack(spacing: 0) {
@@ -142,23 +150,23 @@ struct ResultsView: View {
                                     }) {
                                         Image(systemName: "minus")
                                             .font(.system(size: 13, weight: .bold))
-                                            .foregroundColor(.white)
+                                            .foregroundColor(.primary)
                                             .frame(width: 34, height: 34)
                                     }
                                     Text(servingMultiplier == 1.0 ? "1 serving" : String(format: "×%.1f", servingMultiplier))
                                         .font(.system(size: 12, weight: .semibold))
-                                        .foregroundColor(Color.white.opacity(0.7))
+                                        .foregroundColor(.secondary)
                                         .frame(minWidth: 64)
                                     Button(action: {
                                         servingMultiplier = (servingMultiplier * 2 + 1) / 2
                                     }) {
                                         Image(systemName: "plus")
                                             .font(.system(size: 13, weight: .bold))
-                                            .foregroundColor(.white)
+                                            .foregroundColor(.primary)
                                             .frame(width: 34, height: 34)
                                     }
                                 }
-                                .background(Color.white.opacity(0.08))
+                                .background(colorScheme == .light ? Color.black.opacity(0.06) : Color.white.opacity(0.08))
                                 .cornerRadius(10)
                             }
                         }
@@ -168,13 +176,13 @@ struct ResultsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Calories")
                                     .font(.subheadline)
-                                    .foregroundColor(Color.white.opacity(0.5))
+                                    .foregroundColor(.secondary)
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                                     Text("🔥")
                                         .font(.title)
                                     Text("\(scaledCalories)")
                                         .font(.system(size: 40, weight: .black, design: .rounded))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(.primary)
                                         .contentTransition(.numericText())
                                         .animation(.spring(response: 0.3), value: scaledCalories)
                                 }
@@ -183,26 +191,26 @@ struct ResultsView: View {
                             VStack(alignment: .trailing, spacing: 4) {
                                 Text("Total Weight")
                                     .font(.subheadline)
-                                    .foregroundColor(Color.white.opacity(0.5))
+                                    .foregroundColor(.secondary)
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                                     Text("⚖️")
                                         .font(.title3)
                                     Text("\(scaledWeight)g")
                                         .font(.system(size: 34, weight: .black, design: .rounded))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(.primary)
                                         .contentTransition(.numericText())
                                         .animation(.spring(response: 0.3), value: scaledWeight)
                                 }
                             }
                         }
                         .padding(20)
-                        .background(Color.white.opacity(0.06))
+                        .background(cardBg)
                         .cornerRadius(20)
 
                         // MARK: Macro Cards
                         HStack(spacing: 10) {
                             MacroStatBlock(title: "Protein", value: "\(scaledProtein)g", accentColor: Color(hex: "FF7A7A"))
-                            MacroStatBlock(title: "Carbs",   value: "\(scaledCarbs)g",  accentColor: Color(hex: "F5C842"))
+                            MacroStatBlock(title: "Carbs",   value: "\(scaledCarbs)g",  accentColor: colorScheme == .light ? Color(hex: "C99200") : Color(hex: "F5C842"))
                             MacroStatBlock(title: "Fats",    value: "\(scaledFat)g",    accentColor: Color(hex: "5EB8FF"))
                         }
 
@@ -215,7 +223,7 @@ struct ResultsView: View {
                                 HStack {
                                     Text("Health Score")
                                         .font(.system(size: 15, weight: .semibold))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(.primary)
                                     Spacer()
                                     Text("\(score)/10")
                                         .font(.system(size: 15, weight: .bold))
@@ -223,7 +231,7 @@ struct ResultsView: View {
                                 }
                                 GeometryReader { geo in
                                     ZStack(alignment: .leading) {
-                                        Capsule().fill(Color.white.opacity(0.08))
+                                        Capsule().fill(colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.08))
                                         Capsule()
                                             .fill(healthScoreColor)
                                             .frame(width: geo.size.width * CGFloat(score) / 10.0)
@@ -233,7 +241,7 @@ struct ResultsView: View {
                                 .frame(height: 10)
                             }
                             .padding(18)
-                            .background(Color.white.opacity(0.05))
+                            .background(cardBg)
                             .cornerRadius(18)
                         }
 
@@ -243,7 +251,7 @@ struct ResultsView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("Micronutrients")
                                     .font(.system(size: 15, weight: .semibold))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(.primary)
                                 HStack {
                                     if let s = foodLog.sugar  { MicroStat(label: "Sugar",  value: "\(s)g") }
                                     if let f = foodLog.fiber  { MicroStat(label: "Fiber",  value: "\(f)g") }
@@ -251,7 +259,7 @@ struct ResultsView: View {
                                 }
                             }
                             .padding(18)
-                            .background(Color.white.opacity(0.05))
+                            .background(cardBg)
                             .cornerRadius(18)
                         }
 
@@ -262,10 +270,10 @@ struct ResultsView: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text("Ingredients Breakdown")
                                             .font(.system(size: 16, weight: .bold))
-                                            .foregroundColor(.white)
+                                            .foregroundColor(.primary)
                                         Text("\(ingredients.count) components itemized with portion weights")
                                             .font(.system(size: 11))
-                                            .foregroundColor(Color.white.opacity(0.45))
+                                            .foregroundColor(.secondary)
                                     }
                                     Spacer()
                                     Button(action: { showIngredientEditor = true }) {
@@ -275,10 +283,10 @@ struct ResultsView: View {
                                             Text("Edit")
                                                 .font(.system(size: 12, weight: .semibold))
                                         }
-                                        .foregroundColor(Color.white.opacity(0.75))
+                                        .foregroundColor(.primary)
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 5)
-                                        .background(Color.white.opacity(0.08))
+                                        .background(colorScheme == .light ? Color.black.opacity(0.06) : Color.white.opacity(0.08))
                                         .cornerRadius(12)
                                     }
                                 }
@@ -290,7 +298,7 @@ struct ResultsView: View {
                                 }
                             }
                             .padding(18)
-                            .background(Color.white.opacity(0.05))
+                            .background(cardBg)
                             .cornerRadius(18)
                         }
 
@@ -357,28 +365,32 @@ struct ResultsView: View {
                             Text("Edit")
                                 .font(.system(size: 15, weight: .semibold))
                         }
-                        .foregroundColor(.white)
+                        .foregroundColor(.primary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
-                        .background(Color.white.opacity(0.12))
+                        .background(colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color.white.opacity(0.12))
                         .cornerRadius(30)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 30)
+                                .stroke(colorScheme == .light ? Color.black.opacity(0.08) : Color.clear, lineWidth: 1)
+                        )
                     }
 
                     // Done / Save button
                     Button(action: saveFood) {
                         Text("Done")
                             .font(.system(size: 15, weight: .bold))
-                            .foregroundColor(.black)
+                            .foregroundColor(colorScheme == .light ? .white : .black)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
-                            .background(Color.white)
+                            .background(colorScheme == .light ? Color(hex: "111113") : Color.white)
                             .cornerRadius(30)
                     }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 34)
                 .background(
-                    LinearGradient(colors: [Color(hex: "0D0D0F"), .clear],
+                    LinearGradient(colors: [canvasBg, .clear],
                                    startPoint: .bottom, endPoint: .top)
                         .frame(height: 130)
                         .offset(y: 30)
@@ -436,6 +448,7 @@ struct ResultsView: View {
 struct DetailedIngredientCard: View {
     let ingredient: FoodIngredient
     let totalCalories: Int
+    @Environment(\.colorScheme) private var colorScheme
     
     var percentOfMeal: Int {
         guard totalCalories > 0 else { return 0 }
@@ -448,7 +461,7 @@ struct DetailedIngredientCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(ingredient.name)
                         .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(.primary)
                     
                     HStack(spacing: 6) {
                         HStack(spacing: 3) {
@@ -456,17 +469,17 @@ struct DetailedIngredientCard: View {
                                 .font(.system(size: 10))
                             Text("\(ingredient.displayGrams)g")
                                 .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(.white)
+                                .foregroundColor(.primary)
                         }
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Color.white.opacity(0.1))
+                        .background(colorScheme == .light ? Color.black.opacity(0.06) : Color.white.opacity(0.1))
                         .cornerRadius(6)
                         
                         if percentOfMeal > 0 {
                             Text("\(percentOfMeal)% of plate")
                                 .font(.system(size: 11))
-                                .foregroundColor(Color.white.opacity(0.45))
+                                .foregroundColor(.secondary)
                         }
                     }
                 }
@@ -476,26 +489,26 @@ struct DetailedIngredientCard: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("\(ingredient.calories)")
                         .font(.system(size: 18, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundColor(.primary)
                     Text("kcal")
                         .font(.system(size: 10, weight: .medium))
-                        .foregroundColor(Color.white.opacity(0.4))
+                        .foregroundColor(.secondary)
                 }
             }
             
             // Macro breakdown per ingredient
             HStack(spacing: 8) {
                 MacroMiniPill(label: "Protein", amount: "\(ingredient.protein ?? max(0, ingredient.calories / 15))g", color: Color(hex: "FF7A7A"))
-                MacroMiniPill(label: "Carbs", amount: "\(ingredient.carbs ?? max(0, ingredient.calories / 18))g", color: Color(hex: "F5C842"))
+                MacroMiniPill(label: "Carbs", amount: "\(ingredient.carbs ?? max(0, ingredient.calories / 18))g", color: colorScheme == .light ? Color(hex: "C99200") : Color(hex: "F5C842"))
                 MacroMiniPill(label: "Fat", amount: "\(ingredient.fat ?? max(0, ingredient.calories / 30))g", color: Color(hex: "5EB8FF"))
             }
         }
         .padding(14)
-        .background(Color.white.opacity(0.04))
+        .background(colorScheme == .light ? Color.black.opacity(0.03) : Color.white.opacity(0.04))
         .cornerRadius(14)
         .overlay(
             RoundedRectangle(cornerRadius: 14)
-                .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                .stroke(colorScheme == .light ? Color.black.opacity(0.06) : Color.white.opacity(0.08), lineWidth: 1)
         )
     }
 }
@@ -504,6 +517,7 @@ struct MacroMiniPill: View {
     let label: String
     let amount: String
     let color: Color
+    @Environment(\.colorScheme) private var colorScheme
     
     var body: some View {
         HStack(spacing: 4) {
@@ -512,14 +526,14 @@ struct MacroMiniPill: View {
                 .frame(width: 6, height: 6)
             Text(label)
                 .font(.system(size: 10, weight: .medium))
-                .foregroundColor(Color.white.opacity(0.45))
+                .foregroundColor(.secondary)
             Text(amount)
                 .font(.system(size: 11, weight: .bold))
-                .foregroundColor(.white)
+                .foregroundColor(.primary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
-        .background(color.opacity(0.08))
+        .background(color.opacity(colorScheme == .light ? 0.12 : 0.08))
         .cornerRadius(8)
     }
 }
@@ -960,22 +974,23 @@ struct MacroStatBlock: View {
     let title: String
     let value: String
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.system(size: 11, weight: .regular))
-                .foregroundColor(Color.white.opacity(0.45))
+                .foregroundColor(.secondary)
             Text(value)
                 .font(.system(size: 20, weight: .bold))
-                .foregroundColor(.white)
+                .foregroundColor(.primary)
                 .contentTransition(.numericText())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(accentColor.opacity(0.1))
+        .background(accentColor.opacity(colorScheme == .light ? 0.14 : 0.1))
         .cornerRadius(14)
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(accentColor.opacity(0.2), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(accentColor.opacity(0.25), lineWidth: 1))
     }
 }
 
@@ -991,18 +1006,20 @@ struct MacroStatCard: View {
 struct MicroStat: View {
     let label: String
     let value: String
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         VStack(spacing: 4) {
             Text(value)
                 .font(.system(size: 16, weight: .bold))
-                .foregroundColor(.white)
+                .foregroundColor(.primary)
             Text(label)
                 .font(.system(size: 11))
-                .foregroundColor(Color.white.opacity(0.4))
+                .foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
-        .background(Color.white.opacity(0.06))
+        .background(colorScheme == .light ? Color.black.opacity(0.04) : Color.white.opacity(0.06))
         .cornerRadius(12)
     }
 }

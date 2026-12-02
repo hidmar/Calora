@@ -6,7 +6,7 @@ class VideoPreviewView: UIView {
     
     private let focusBox: UIView = {
         let box = UIView(frame: CGRect(x: 0, y: 0, width: 70, height: 70))
-        box.layer.borderColor = UIColor(red: 0.0, green: 1.0, blue: 0.82, alpha: 0.9).cgColor
+        box.layer.borderColor = UIColor(red: 0.96, green: 0.78, blue: 0.26, alpha: 0.95).cgColor
         box.layer.borderWidth = 1.5
         box.layer.cornerRadius = 8
         box.alpha = 0

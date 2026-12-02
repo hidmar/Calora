@@ -39,6 +39,7 @@ public struct WidgetSnapshotData: Codable {
 
 public enum WidgetDataManager {
     public static let appGroupId = "group.com.hidegmark.Calora"
+    public static let widgetKind = "com.hidegmark.Calora.HomeWidget"
     public static let fileName = "calora_widget_data.json"
 
     public static var sharedUserDefaults: UserDefaults {
@@ -55,6 +56,10 @@ public enum WidgetDataManager {
 
     /// Writes snapshot data to both the App Group shared container file and shared UserDefaults, then reloads WidgetKit timelines.
     public static func writeSnapshot(_ data: WidgetSnapshotData) {
+        if sharedContainerURL == nil {
+            print("[WidgetDataManager] Warning: App Group container unavailable for '\(appGroupId)'. Check signing & App Groups capability.")
+        }
+
         // 1. Write to App Group container file
         if let fileURL = sharedFileURL {
             do {
@@ -80,6 +85,7 @@ public enum WidgetDataManager {
 
         // 3. Request WidgetKit timeline reload
         #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadTimelines(ofKind: widgetKind)
         WidgetCenter.shared.reloadAllTimelines()
         #endif
     }

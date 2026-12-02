@@ -3,6 +3,7 @@ import Charts
 
 struct ProgressAnalyticsView: View {
     @State private var supabaseManager = SupabaseManager.shared
+    @Environment(\.colorScheme) private var colorScheme
     
     // Derived Analytics Data
     var logs: [FoodLog] { supabaseManager.savedLogs }
@@ -102,7 +103,7 @@ struct ProgressAnalyticsView: View {
                     }
                 }
                 .padding()
-                .background(Color(uiColor: .secondarySystemBackground))
+                .background(colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color(hex: "1A1A1E"))
                 .cornerRadius(20)
                 .padding(.horizontal)
                 
@@ -137,7 +138,7 @@ struct ProgressAnalyticsView: View {
                     .chartYScale(domain: 0...10)
                 }
                 .padding()
-                .background(Color(uiColor: .secondarySystemBackground))
+                .background(colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color(hex: "1A1A1E"))
                 .cornerRadius(20)
                 .padding(.horizontal)
                 
@@ -156,6 +157,7 @@ struct StatCard: View {
     let value: String
     let emoji: String
     let color: Color
+    @Environment(\.colorScheme) private var colorScheme
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -170,13 +172,14 @@ struct StatCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(uiColor: .secondarySystemBackground))
+        .background(colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color(hex: "1A1A1E"))
         .cornerRadius(16)
     }
 }
 
 struct MacroSplitView: View {
     let last7DaysLogs: [Date: [FoodLog]]
+    @Environment(\.colorScheme) private var colorScheme
     
     var avgProtein: Int {
         let total = last7DaysLogs.values.flatMap { $0 }.reduce(0) { $0 + $1.protein }
@@ -222,7 +225,7 @@ struct MacroSplitView: View {
             }
         }
         .padding()
-        .background(Color(uiColor: .secondarySystemBackground))
+        .background(colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color(hex: "1A1A1E"))
         .cornerRadius(20)
     }
 }

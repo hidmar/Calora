@@ -73,11 +73,11 @@ struct DashboardView: View {
                                         .font(.caption)
                                     Text("\(NutritionManager.shared.currentStreak(logs: supabaseManager.savedLogs))")
                                         .font(.caption.bold())
-                                        .foregroundColor(.white)
+                                        .foregroundColor(.primary)
                                 }
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
-                                .background(Color.white.opacity(0.12))
+                                .background(colorScheme == .light ? Color.black.opacity(0.06) : Color.white.opacity(0.12))
                                 .clipShape(Capsule())
 
                                 // Avatar
@@ -90,12 +90,12 @@ struct DashboardView: View {
                                         } else {
                                             Image(systemName: "person.crop.circle.fill")
                                                 .resizable()
-                                                .foregroundColor(Color.white.opacity(0.5))
+                                                .foregroundColor(.secondary)
                                         }
                                     }
                                     .frame(width: 36, height: 36)
                                     .clipShape(Circle())
-                                    .overlay(Circle().stroke(Color.white.opacity(0.2), lineWidth: 1.5))
+                                    .overlay(Circle().stroke(colorScheme == .light ? Color.black.opacity(0.1) : Color.white.opacity(0.2), lineWidth: 1.5))
                                 }
                             }
                         }
@@ -123,12 +123,12 @@ struct DashboardView: View {
                                     .font(.system(size: 52, weight: .black, design: .rounded))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.5)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(.primary)
                                     .contentTransition(.numericText())
                                     .animation(.spring(response: 0.4), value: remainingCalories)
                                 Text("Calories left")
                                     .font(.subheadline)
-                                    .foregroundColor(Color.white.opacity(0.5))
+                                    .foregroundColor(.secondary)
 
                                 VStack(spacing: 6) {
                                     StatRow(label: "Consumed", value: "\(consumedCalories) kcal")
@@ -142,11 +142,11 @@ struct DashboardView: View {
                             // Ring
                             ZStack {
                                 Circle()
-                                    .stroke(Color.white.opacity(0.08), lineWidth: 14)
+                                    .stroke(colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.08), lineWidth: 14)
                                 Circle()
                                     .trim(from: 0, to: CGFloat(calorieProgress))
                                     .stroke(style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(colorScheme == .light ? Color(hex: "111113") : .white)
                                     .rotationEffect(.degrees(-90))
                                     .animation(.spring(response: 0.6, dampingFraction: 0.8), value: calorieProgress)
 
@@ -189,17 +189,17 @@ struct DashboardView: View {
                         VStack(alignment: .leading, spacing: 14) {
                             Text("Recently Uploaded")
                                 .font(.system(size: 18, weight: .bold))
-                                .foregroundColor(.white)
+                                .foregroundColor(.primary)
                                 .padding(.horizontal, 20)
 
                             if targetDateLogs.isEmpty {
                                 VStack(spacing: 10) {
                                     Image(systemName: "fork.knife.circle")
                                         .font(.system(size: 40))
-                                        .foregroundColor(Color.white.opacity(0.2))
+                                        .foregroundColor(.secondary.opacity(0.5))
                                     Text("No meals logged yet")
                                         .font(.subheadline)
-                                        .foregroundColor(Color.white.opacity(0.3))
+                                        .foregroundColor(.secondary)
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 40)
@@ -219,14 +219,17 @@ struct DashboardView: View {
                 }
 
                 // MARK: FAB
-                Button(action: { showActionMenu = true }) {
+                Button(action: {
+                    HapticManager.shared.action()
+                    coordinator.showCameraScanner = true
+                }) {
                     Image(systemName: "plus")
                         .font(.system(size: 22, weight: .bold))
-                        .foregroundColor(.black)
+                        .foregroundColor(colorScheme == .light ? .white : .black)
                         .frame(width: 60, height: 60)
-                        .background(Color.white)
+                        .background(colorScheme == .light ? Color(hex: "111113") : Color.white)
                         .clipShape(Circle())
-                        .shadow(color: .black.opacity(0.4), radius: 16, y: 6)
+                        .shadow(color: .black.opacity(colorScheme == .light ? 0.2 : 0.4), radius: 14, y: 6)
                 }
                 .padding(.bottom, 24)
             }
@@ -276,15 +279,16 @@ struct DayPill: View {
     let title: String
     let isSelected: Bool
     let action: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 5) {
                 Text(title)
                     .font(.system(size: 14, weight: isSelected ? .bold : .regular))
-                    .foregroundColor(isSelected ? .white : Color.white.opacity(0.4))
+                    .foregroundColor(isSelected ? .primary : .secondary)
                 Circle()
-                    .fill(isSelected ? Color.white : Color.clear)
+                    .fill(isSelected ? Color.primary : Color.clear)
                     .frame(width: 4, height: 4)
             }
             .padding(.trailing, 20)
@@ -299,11 +303,11 @@ struct StatRow: View {
         HStack {
             Text(label)
                 .font(.caption)
-                .foregroundColor(Color.white.opacity(0.4))
+                .foregroundColor(.secondary)
             Spacer()
             Text(value)
                 .font(.caption.bold())
-                .foregroundColor(Color.white.opacity(0.7))
+                .foregroundColor(.primary)
         }
     }
 }
@@ -428,15 +432,20 @@ struct WaterChip: View {
     let label: String
     let isDestructive: Bool
     let action: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Button(action: action) {
             Text(label)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(isDestructive ? Color.white.opacity(0.5) : .white)
+                .foregroundColor(isDestructive ? .secondary : .primary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 9)
-                .background(isDestructive ? Color.white.opacity(0.06) : Color.white.opacity(0.12))
+                .background(
+                    isDestructive
+                        ? (colorScheme == .light ? Color.black.opacity(0.04) : Color.white.opacity(0.06))
+                        : (colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.12))
+                )
                 .cornerRadius(10)
         }
     }
@@ -498,8 +507,8 @@ struct MealFeedRow: View {
 
                 HStack(spacing: 6) {
                     SmallPill(text: "P \(log.protein)g", color: Color(hex: "FF7A7A"))
-                    SmallPill(text: "C \(log.carbs)g",  color: Color(hex: "F5C842"))
-                    SmallPill(text: "F \(log.fat)g",    color: Color(hex: "5EB8FF"))
+                    SmallPill(text: "C \(log.carbs)g",   color: colorScheme == .light ? Color(hex: "C99200") : Color(hex: "F5C842"))
+                    SmallPill(text: "F \(log.fat)g",     color: Color(hex: "5EB8FF"))
                 }
             }
 
@@ -518,13 +527,15 @@ struct MealFeedRow: View {
 struct SmallPill: View {
     let text: String
     let color: Color
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         Text(text)
             .font(.system(size: 10, weight: .bold))
-            .foregroundColor(color.opacity(0.9))
+            .foregroundColor(color)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(color.opacity(0.12))
+            .background(color.opacity(colorScheme == .light ? 0.16 : 0.12))
             .cornerRadius(5)
     }
 }

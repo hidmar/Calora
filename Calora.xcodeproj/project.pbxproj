@@ -103,7 +103,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		00DE50ABBC2B152A5ED05942 /* CaloraCapture.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CaloraCapture.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		00DE50ABBC2B152A5ED05942 /* CaloraCapture.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CaloraCapture.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		022E75495DF895943D7856B5 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
 		03A3E23CA5D20F3D56369FF8 /* FavoritesQuickAddView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesQuickAddView.swift; sourceTree = "<group>"; };
 		0556BC6605837BF4A04619BF /* ActionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionMenu.swift; sourceTree = "<group>"; };
@@ -119,7 +119,7 @@
 		3A7D52EE97E7670289A0DF14 /* BarcodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarcodeScannerView.swift; sourceTree = "<group>"; };
 		3BA4D25D8FDAB8985EE2BEB4 /* CaloraIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaloraIntents.swift; sourceTree = "<group>"; };
 		42058CC5DA64B7980A4EA1FF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		43AEA6C864BBC00567031BDE /* Calora.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Calora.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		43AEA6C864BBC00567031BDE /* Calora.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Calora.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		45F088E340277B25CA7915CE /* VoiceLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceLogView.swift; sourceTree = "<group>"; };
 		5C31F3DFCD3A2F2FC100C0CF /* NavigationCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationCoordinator.swift; sourceTree = "<group>"; };
 		637BBB0C89DC3B04A6CE2D83 /* OnboardingState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingState.swift; sourceTree = "<group>"; };
@@ -158,7 +158,7 @@
 		E81EBEB78CF4E25C58BD61D4 /* FoodLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodLog.swift; sourceTree = "<group>"; };
 		E8AC38E684122B687E43C78B /* Secrets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Secrets.swift; sourceTree = "<group>"; };
 		F6C72C672FF40E131F34F12A /* CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraManager.swift; sourceTree = "<group>"; };
-		F9AB40D47C33FCBE64B436DF /* CaloraWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CaloraWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F9AB40D47C33FCBE64B436DF /* CaloraWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CaloraWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -404,8 +404,6 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
-				TargetAttributes = {
-				};
 			};
 			buildConfigurationList = 502147B20320BE66D3226FA4 /* Build configuration list for PBXProject "Calora" */;
 			developmentRegion = en;
@@ -550,6 +548,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Calora.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = Q48VXYR8L2;
 				INFOPLIST_FILE = Sources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -565,6 +564,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CaloraCapture/CaloraCapture.entitlements;
+				DEVELOPMENT_TEAM = Q48VXYR8L2;
 				INFOPLIST_FILE = CaloraCapture/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -641,6 +641,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Calora.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = Q48VXYR8L2;
 				INFOPLIST_FILE = Sources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -656,6 +657,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CaloraWidgets/CaloraWidgets.entitlements;
+				DEVELOPMENT_TEAM = Q48VXYR8L2;
 				INFOPLIST_FILE = CaloraWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -674,6 +676,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CaloraCapture/CaloraCapture.entitlements;
+				DEVELOPMENT_TEAM = Q48VXYR8L2;
 				INFOPLIST_FILE = CaloraCapture/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -755,6 +758,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CaloraWidgets/CaloraWidgets.entitlements;
+				DEVELOPMENT_TEAM = Q48VXYR8L2;
 				INFOPLIST_FILE = CaloraWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (

@@ -3,6 +3,7 @@ import SwiftUI
 struct MainTabView: View {
     @State private var coordinator = NavigationCoordinator.shared
     @State private var appearance = AppearanceManager.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $coordinator.selectedTab) {
@@ -24,7 +25,7 @@ struct MainTabView: View {
                     Label("Profile", systemImage: "person.crop.circle")
                 }
         }
-        .tint(.white)
+        .tint(appearance.isDarkMode ? .white : Color(hex: "111113"))
         .preferredColorScheme(appearance.preferredColorScheme)
         .fullScreenCover(isPresented: $coordinator.showCameraScanner) {
             MainScreen()
@@ -46,6 +47,11 @@ struct MainTabView: View {
                     coordinator.showCameraScanner = true
                     coordinator.pendingDestination = nil
                 }
+            }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .inactive || newPhase == .background || newPhase == .active {
+                NutritionManager.shared.syncToWidget(logs: SupabaseManager.shared.savedLogs)
             }
         }
     }

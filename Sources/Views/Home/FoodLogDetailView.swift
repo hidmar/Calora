@@ -5,10 +5,18 @@ struct FoodLogDetailView: View {
     @State private var showShareSheet = false
     @State private var shareImage: UIImage? = nil
     @State private var isFavorited = false
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var canvasBg: Color {
+        colorScheme == .light ? Color(uiColor: .systemGroupedBackground) : Color(hex: "0D0D0F")
+    }
+    private var cardBg: Color {
+        colorScheme == .light ? Color(uiColor: .secondarySystemGroupedBackground) : Color(hex: "1A1A1E")
+    }
     
     var body: some View {
         ZStack {
-            Color(hex: "0D0D0F").ignoresSafeArea()
+            canvasBg.ignoresSafeArea()
             
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
@@ -23,10 +31,10 @@ struct FoodLogDetailView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(log.name)
                                 .font(.system(size: 28, weight: .bold))
-                                .foregroundColor(.white)
+                                .foregroundColor(.primary)
                             Text(log.date.formatted(date: .abbreviated, time: .shortened))
                                 .font(.subheadline)
-                                .foregroundColor(Color.white.opacity(0.45))
+                                .foregroundColor(.secondary)
                         }
                         
                         // Hero Calories & Total Weight Callout
@@ -34,37 +42,37 @@ struct FoodLogDetailView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Calories")
                                     .font(.subheadline)
-                                    .foregroundColor(Color.white.opacity(0.5))
+                                    .foregroundColor(.secondary)
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                                     Text("🔥")
                                         .font(.title)
                                     Text("\(log.calories)")
                                         .font(.system(size: 38, weight: .black, design: .rounded))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(.primary)
                                 }
                             }
                             Spacer()
                             VStack(alignment: .trailing, spacing: 4) {
                                 Text("Total Weight")
                                     .font(.subheadline)
-                                    .foregroundColor(Color.white.opacity(0.5))
+                                    .foregroundColor(.secondary)
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                                     Text("⚖️")
                                         .font(.title3)
                                     Text("\(log.totalWeight)g")
                                         .font(.system(size: 34, weight: .black, design: .rounded))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(.primary)
                                 }
                             }
                         }
                         .padding(20)
-                        .background(Color.white.opacity(0.06))
+                        .background(cardBg)
                         .cornerRadius(20)
                         
                         // Macros
                         HStack(spacing: 10) {
                             MacroStatBlock(title: "Protein", value: "\(log.protein)g", accentColor: Color(hex: "FF7A7A"))
-                            MacroStatBlock(title: "Carbs",   value: "\(log.carbs)g",  accentColor: Color(hex: "F5C842"))
+                            MacroStatBlock(title: "Carbs",   value: "\(log.carbs)g",  accentColor: colorScheme == .light ? Color(hex: "C99200") : Color(hex: "F5C842"))
                             MacroStatBlock(title: "Fats",    value: "\(log.fat)g",    accentColor: Color(hex: "5EB8FF"))
                         }
                         
@@ -77,7 +85,7 @@ struct FoodLogDetailView: View {
                                 HStack {
                                     Text("Health Score")
                                         .font(.system(size: 15, weight: .semibold))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(.primary)
                                     Spacer()
                                     Text("\(score)/10")
                                         .font(.system(size: 15, weight: .bold))
@@ -86,7 +94,7 @@ struct FoodLogDetailView: View {
                                 
                                 GeometryReader { geo in
                                     ZStack(alignment: .leading) {
-                                        Capsule().fill(Color.white.opacity(0.08))
+                                        Capsule().fill(colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.08))
                                         Capsule()
                                             .fill(Color(hex: "4CD964"))
                                             .frame(width: geo.size.width * CGFloat(score) / 10.0)
@@ -95,7 +103,7 @@ struct FoodLogDetailView: View {
                                 .frame(height: 8)
                             }
                             .padding(18)
-                            .background(Color.white.opacity(0.05))
+                            .background(cardBg)
                             .cornerRadius(18)
                         }
                         
@@ -105,7 +113,7 @@ struct FoodLogDetailView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("Micronutrients")
                                     .font(.system(size: 15, weight: .semibold))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(.primary)
                                 HStack {
                                     if let s = log.sugar  { MicroStat(label: "Sugar",  value: "\(s)g") }
                                     if let f = log.fiber  { MicroStat(label: "Fiber",  value: "\(f)g") }
@@ -113,7 +121,7 @@ struct FoodLogDetailView: View {
                                 }
                             }
                             .padding(18)
-                            .background(Color.white.opacity(0.05))
+                            .background(cardBg)
                             .cornerRadius(18)
                         }
                         
@@ -123,10 +131,10 @@ struct FoodLogDetailView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Ingredients Breakdown")
                                         .font(.system(size: 16, weight: .bold))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(.primary)
                                     Text("\(ingredients.count) components itemized with portion weights")
                                         .font(.system(size: 11))
-                                        .foregroundColor(Color.white.opacity(0.45))
+                                        .foregroundColor(.secondary)
                                 }
                                 
                                 VStack(spacing: 10) {
@@ -136,7 +144,7 @@ struct FoodLogDetailView: View {
                                 }
                             }
                             .padding(18)
-                            .background(Color.white.opacity(0.05))
+                            .background(cardBg)
                             .cornerRadius(18)
                         }
                         
@@ -160,7 +168,7 @@ struct FoodLogDetailView: View {
                     }
                 }) {
                     Image(systemName: "square.and.arrow.up")
-                        .foregroundColor(.white)
+                        .foregroundColor(.primary)
                 }
                 
                 Button(action: {
@@ -172,7 +180,7 @@ struct FoodLogDetailView: View {
                     }
                 }) {
                     Image(systemName: isFavorited ? "heart.fill" : "heart")
-                        .foregroundColor(isFavorited ? Color(hex: "FF7A7A") : .white)
+                        .foregroundColor(isFavorited ? Color(hex: "FF7A7A") : .primary)
                 }
             }
         }

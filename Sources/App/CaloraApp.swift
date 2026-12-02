@@ -7,6 +7,7 @@ import LockedCameraCapture
 struct CaloraApp: App {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @State private var authManager = AuthManager.shared
+    @State private var appearance = AppearanceManager.shared
 
     var body: some Scene {
         WindowGroup {
@@ -23,6 +24,10 @@ struct CaloraApp: App {
                 } else {
                     MainTabView()
                 }
+            }
+            .preferredColorScheme(appearance.preferredColorScheme)
+            .onAppear {
+                appearance.applyToWindows()
             }
             .onOpenURL { url in
                 guard url.scheme == "calora" else { return }

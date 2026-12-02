@@ -1,5 +1,6 @@
 import Foundation
 import AVFoundation
+import ImageIO
 import SwiftUI
 import UIKit
 
@@ -10,6 +11,10 @@ class CameraManager: NSObject {
     var isProcessing = false
     var isCameraAvailable = true
     var capturedImageData: Data?
+    var capturedPreviewImage: UIImage?
+    var isUltraWide = false
+    var hasUltraWide = false
+    var isTorchOn = false
     
     private var currentDevice: AVCaptureDevice?
     private let videoOutput = AVCaptureVideoDataOutput()
@@ -48,6 +53,7 @@ class CameraManager: NSObject {
     
     func stopSession() {
         sessionQueue.async {
+            self.setTorch(on: false)
             guard self.session.isRunning else { return }
             self.session.stopRunning()
         }
@@ -65,13 +71,14 @@ class CameraManager: NSObject {
             self.session.beginConfiguration()
             self.session.sessionPreset = .photo
             
-            // Use Ultra Wide Angle camera (0.5x) directly for food scanning,
-            // with fallback to standard wide angle (1x) if unavailable on device.
+            // Default to standard wide angle (1x) for optimal sensor sharpness & autofocus,
+            // with fallback to ultra-wide (0.5x) or default video device.
+            let ultraWideAvailable = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back) != nil
             let device: AVCaptureDevice?
-            if let ultraWideCam = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back) {
-                device = ultraWideCam
-            } else if let backCam = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) {
+            if let backCam = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) {
                 device = backCam
+            } else if let ultraWideCam = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back) {
+                device = ultraWideCam
             } else {
                 device = AVCaptureDevice.default(for: .video)
             }
@@ -80,6 +87,7 @@ class CameraManager: NSObject {
                 self.session.commitConfiguration()
                 DispatchQueue.main.async {
                     self.isCameraAvailable = false
+                    self.hasUltraWide = ultraWideAvailable
                 }
                 return
             }
@@ -94,22 +102,91 @@ class CameraManager: NSObject {
                 
                 if self.session.canAddOutput(self.photoOutput) {
                     self.session.addOutput(self.photoOutput)
+                    self.photoOutput.maxPhotoQualityPrioritization = .speed
                     if #available(iOS 16.0, *) {
-                        if let maxDim = captureDevice.activeFormat.supportedMaxPhotoDimensions.last {
-                            self.photoOutput.maxPhotoDimensions = maxDim
+                        let supported = captureDevice.activeFormat.supportedMaxPhotoDimensions
+                        if let bestDim = supported
+                            .filter({ max($0.width, $0.height) >= 1280 })
+                            .min(by: { max($0.width, $0.height) < max($1.width, $1.height) }) ?? supported.first {
+                            self.photoOutput.maxPhotoDimensions = bestDim
                         }
                     } else {
-                        self.photoOutput.isHighResolutionCaptureEnabled = true
+                        self.photoOutput.isHighResolutionCaptureEnabled = false
                     }
                 }
                 
                 self.isConfigured = true
                 self.session.commitConfiguration()
                 self.session.startRunning()
+                DispatchQueue.main.async {
+                    self.hasUltraWide = ultraWideAvailable
+                    self.isUltraWide = (captureDevice.deviceType == .builtInUltraWideCamera)
+                }
             } catch {
                 print("Failed to configure camera: \(error.localizedDescription)")
                 self.session.commitConfiguration()
             }
+        }
+    }
+    
+    func toggleLens() {
+        let targetUltraWide = !isUltraWide
+        sessionQueue.async {
+            let targetType: AVCaptureDevice.DeviceType = targetUltraWide ? .builtInUltraWideCamera : .builtInWideAngleCamera
+            guard let newDevice = AVCaptureDevice.default(targetType, for: .video, position: .back) else { return }
+            
+            self.session.beginConfiguration()
+            for input in self.session.inputs {
+                self.session.removeInput(input)
+            }
+            do {
+                let newInput = try AVCaptureDeviceInput(device: newDevice)
+                if self.session.canAddInput(newInput) {
+                    self.session.addInput(newInput)
+                    self.currentDevice = newDevice
+                    if #available(iOS 16.0, *) {
+                        let supported = newDevice.activeFormat.supportedMaxPhotoDimensions
+                        if let bestDim = supported
+                            .filter({ max($0.width, $0.height) >= 1280 })
+                            .min(by: { max($0.width, $0.height) < max($1.width, $1.height) }) ?? supported.first {
+                            self.photoOutput.maxPhotoDimensions = bestDim
+                        }
+                    }
+                }
+            } catch {
+                print("Failed to switch lens: \(error.localizedDescription)")
+            }
+            self.setTorch(on: false)
+            self.session.commitConfiguration()
+            
+            DispatchQueue.main.async {
+                self.isUltraWide = (newDevice.deviceType == .builtInUltraWideCamera)
+            }
+        }
+    }
+
+    func toggleTorch() {
+        let targetState = !isTorchOn
+        sessionQueue.async {
+            self.setTorch(on: targetState)
+        }
+    }
+
+    private func setTorch(on: Bool) {
+        guard let device = currentDevice, device.hasTorch else {
+            DispatchQueue.main.async { self.isTorchOn = false }
+            return
+        }
+        do {
+            try device.lockForConfiguration()
+            device.torchMode = on ? .on : .off
+            device.unlockForConfiguration()
+            let actualState = (device.torchMode == .on)
+            DispatchQueue.main.async {
+                self.isTorchOn = actualState
+            }
+        } catch {
+            print("Failed to toggle torch: \(error.localizedDescription)")
         }
     }
     
@@ -141,11 +218,13 @@ class CameraManager: NSObject {
         
         if !isCameraAvailable {
             // Mock capture for Simulator
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                 if let mockImage = UIImage(systemName: "fork.knife.circle.fill"),
-                   let data = mockImage.jpegData(compressionQuality: 0.7) {
+                   let data = mockImage.jpegData(compressionQuality: 0.55) {
+                    self.capturedPreviewImage = mockImage
                     self.capturedImageData = data
                 } else {
+                    self.capturedPreviewImage = nil
                     self.capturedImageData = Data()
                 }
                 self.isProcessing = false
@@ -155,6 +234,7 @@ class CameraManager: NSObject {
         
         sessionQueue.async {
             let settings = AVCapturePhotoSettings()
+            settings.photoQualityPrioritization = .speed
             self.photoOutput.capturePhoto(with: settings, delegate: self)
         }
     }
@@ -173,39 +253,42 @@ extension CameraManager: AVCapturePhotoCaptureDelegate {
             return
         }
         
-        guard let data = photo.fileDataRepresentation(),
-              let originalImage = UIImage(data: data) else { return }
+        guard let rawData = photo.fileDataRepresentation() else { return }
         
-        // High performance downsampling: Cap max dimension to 1024px & 0.7 compression.
-        // Shrinks 15MB-40MB raw captures down to ~150-250KB for rapid, low-latency AI transmission.
-        let optimizedData = originalImage.resizedForAI(maxDimension: 1024) ?? data
-        
-        DispatchQueue.main.async {
-            self.capturedImageData = optimizedData
+        // Single-pass ImageIO downsampling directly to 640px JPEG @ 0.55 quality (~35-55KB)
+        // for both the frozen UIImage preview and fast AI upload without triple decoding.
+        if let downsampled = Self.downsampleForAI(data: rawData, maxPixelSize: 640, quality: 0.55) {
+            DispatchQueue.main.async {
+                self.capturedPreviewImage = downsampled.image
+                self.capturedImageData = downsampled.data
+            }
+        } else {
+            DispatchQueue.main.async {
+                self.capturedPreviewImage = UIImage(data: rawData)
+                self.capturedImageData = rawData
+            }
         }
     }
-}
-
-// MARK: - UIImage AI Optimization Extension
-extension UIImage {
-    func resizedForAI(maxDimension: CGFloat = 1024) -> Data? {
-        let currentSize = self.size
-        let maxSide = max(currentSize.width, currentSize.height)
-        
-        let targetSize: CGSize
-        if maxSide > maxDimension {
-            let scale = maxDimension / maxSide
-            targetSize = CGSize(width: currentSize.width * scale, height: currentSize.height * scale)
-        } else {
-            targetSize = currentSize
+    
+    static func downsampleForAI(data: Data, maxPixelSize: Int = 640, quality: CGFloat = 0.55) -> (image: UIImage, data: Data)? {
+        let sourceOptions: [CFString: Any] = [kCGImageSourceShouldCache: false]
+        guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions as CFDictionary) else {
+            return nil
         }
-        
-        let renderer = UIGraphicsImageRenderer(size: targetSize)
-        let resized = renderer.image { _ in
-            self.draw(in: CGRect(origin: .zero, size: targetSize))
+        let thumbnailOptions: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+            kCGImageSourceShouldCacheImmediately: true
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions as CFDictionary) else {
+            return nil
         }
-        
-        return resized.jpegData(compressionQuality: 0.7)
+        let uiImage = UIImage(cgImage: cgImage)
+        guard let jpegData = uiImage.jpegData(compressionQuality: quality) else {
+            return nil
+        }
+        return (uiImage, jpegData)
     }
 }
 

@@ -263,11 +263,11 @@ struct ProfileView: View {
                             
                             ProfileSection(title: "Goals", isGrouped: true) {
                                 ProfilePickerRow(icon: "figure.walk", label: "Activity Level", selection: $activityLevel, options: activityLevels)
-                                Divider().background(Color.white.opacity(0.1)).padding(.leading, 44)
+                                Divider().padding(.leading, 44)
                                 ProfilePickerRow(icon: "chart.bar.fill", label: "Weekly Goal", selection: $weeklyGoal, options: weeklyGoals)
-                                Divider().background(Color.white.opacity(0.1)).padding(.leading, 44)
+                                Divider().padding(.leading, 44)
                                 ProfilePickerRow(icon: "chart.pie.fill", label: "Macro Split", selection: $macroSplit, options: macroSplits)
-                                Divider().background(Color.white.opacity(0.1)).padding(.leading, 44)
+                                Divider().padding(.leading, 44)
                                 ProfileRow(icon: "drop.fill", label: "Water Goal (ml)") {
                                     TextField("2000", value: $waterGoal, format: .number)
                                         .numericStyle()
@@ -281,54 +281,54 @@ struct ProfileView: View {
                                         .numericStyle()
                                         .focused($isNumberFieldFocused)
                                 }
-                                Divider().background(Color.white.opacity(0.1)).padding(.leading, 44)
+                                Divider().padding(.leading, 44)
                                 ProfileRow(icon: "chart.bar.doc.horizontal.fill", label: "Protein Target (g)") {
                                     TextField("150", value: $baseProtein, format: .number)
                                         .numericStyle()
                                         .focused($isNumberFieldFocused)
                                 }
-                                Divider().background(Color.white.opacity(0.1)).padding(.leading, 44)
+                                Divider().padding(.leading, 44)
                                 ProfileRow(icon: "leaf.fill", label: "Carbs Target (g)") {
                                     TextField("200", value: $baseCarbs, format: .number)
                                         .numericStyle()
                                         .focused($isNumberFieldFocused)
                                 }
-                                Divider().background(Color.white.opacity(0.1)).padding(.leading, 44)
+                                Divider().padding(.leading, 44)
                                 ProfileRow(icon: "drop.triangle.fill", label: "Fat Target (g)") {
                                     TextField("65", value: $baseFat, format: .number)
                                         .numericStyle()
                                         .focused($isNumberFieldFocused)
                                 }
-                                Divider().background(colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.1)).padding(.leading, 44)
+                                Divider().padding(.leading, 44)
                                 HStack {
                                     Image(systemName: "arrow.2.circlepath")
                                         .frame(width: 24, height: 24)
                                         .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.6))
                                     Text("Calorie Rollover")
                                         .font(.system(size: 15))
-                                        .foregroundColor(colorScheme == .light ? .primary : .white)
+                                        .foregroundColor(.primary)
                                     Spacer()
                                     Toggle("", isOn: $enableRollover)
-                                        .tint(Color.primary)
                                         .labelsHidden()
                                 }
                                 .padding(.horizontal, 16)
-                                .padding(.vertical, 14)
+                                .padding(.vertical, 12)
                             }
                             
                             ProfileSection(title: "Theme", isGrouped: true) {
                                 HStack(spacing: 12) {
-                                    Image(systemName: "circle.lefthalf.filled")
+                                    Image(systemName: appearance.isDarkMode ? "moon.fill" : "sun.max.fill")
                                         .frame(width: 24, height: 24)
-                                        .foregroundColor(colorScheme == .light ? Color.secondary : Color.white.opacity(0.6))
-                                    Text("Interface Theme")
+                                        .foregroundColor(appearance.isDarkMode ? Color(hex: "F5C842") : Color(hex: "F59E0B"))
+                                    Text("Dark Mode")
                                         .font(.system(size: 15))
-                                        .foregroundColor(colorScheme == .light ? .primary : .white)
+                                        .foregroundColor(.primary)
                                     Spacer()
-                                    AppearancePicker(selection: $appearance.colorSchemeRaw)
+                                    Toggle("", isOn: $appearance.isDarkMode)
+                                        .labelsHidden()
                                 }
                                 .padding(.horizontal, 16)
-                                .padding(.vertical, 14)
+                                .padding(.vertical, 12)
                             }
 
                             ProfileSection(title: "Shortcuts & Hardware Controls", isGrouped: true) {
@@ -354,7 +354,7 @@ struct ProfileView: View {
                                     .padding(.vertical, 14)
                                 }
                                 
-                                Divider().background(colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.1)).padding(.leading, 44)
+                                Divider().padding(.leading, 44)
                                 
                                 Button(action: {
                                     NavigationCoordinator.shared.openScanner()
@@ -394,7 +394,7 @@ struct ProfileView: View {
                                     .padding(.vertical, 14)
                                 }
                                 
-                                Divider().background(colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.1)).padding(.leading, 44)
+                                Divider().padding(.leading, 44)
                                 Button(action: { showCouponAlert = true }) {
                                     HStack {
                                         Image(systemName: "gift.fill")
@@ -495,55 +495,7 @@ struct ProfileView: View {
     }
 }
 
-// MARK: - Appearance Picker (Dark / Light / System)
-
-struct AppearancePicker: View {
-    @Binding var selection: String
-    @Environment(\.colorScheme) private var colorScheme
-
-    private let options: [(label: String, value: String, icon: String)] = [
-        ("Dark",   "dark",   "moon.fill"),
-        ("Light",  "light",  "sun.max.fill"),
-        ("System", "system", "circle.lefthalf.filled")
-    ]
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(options, id: \.value) { option in
-                let isSelected = selection == option.value
-                Button(action: {
-                    HapticManager.shared.soft()
-                    selection = option.value
-                }) {
-                    HStack(spacing: 4) {
-                        Image(systemName: option.icon)
-                            .font(.system(size: 10, weight: .semibold))
-                        Text(option.label)
-                            .font(.system(size: 12, weight: .semibold))
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(
-                        isSelected
-                            ? (colorScheme == .light ? Color.black.opacity(0.1) : Color.white.opacity(0.15))
-                            : Color.clear
-                    )
-                    .foregroundColor(
-                        isSelected
-                            ? (colorScheme == .light ? .black : .white)
-                            : (colorScheme == .light ? Color.secondary : Color.white.opacity(0.4))
-                    )
-                    .cornerRadius(8)
-                    .animation(.easeInOut(duration: 0.15), value: selection)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(4)
-        .background(colorScheme == .light ? Color.black.opacity(0.05) : Color.white.opacity(0.06))
-        .cornerRadius(10)
-    }
-}
+// MARK: - Section & Row Components
 
 
 struct ProfileSection<Content: View>: View {

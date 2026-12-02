@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 struct MainScreen: View {
     @Environment(\.dismiss) var dismiss
@@ -8,8 +9,10 @@ struct MainScreen: View {
     @State private var showPaywall = false
     @State private var aiManager = AIManager.shared
     @State private var showResults = false
-    @State private var frozenImage: UIImage? = nil   // ← holds the captured still frame
+    @State private var frozenImage: UIImage? = nil
     @State private var showShutterFlash: Bool = false
+    @State private var selectedPhotoItem: PhotosPickerItem? = nil
+    @State private var showActionMenu = false
 
     var body: some View {
         ZStack {
@@ -23,7 +26,7 @@ struct MainScreen: View {
                 .ignoresSafeArea()
             } else {
                 Text("Camera feed not available in Simulator")
-                    .foregroundColor(.white)
+                    .foregroundColor(.white.opacity(0.7))
                     .font(.caption)
                     .padding()
                     .background(Color.black)
@@ -42,6 +45,27 @@ struct MainScreen: View {
                 .transition(.opacity)
             }
 
+            // MARK: Soft Top & Bottom Scrims (keeps controls legible on light plates/tables)
+            VStack(spacing: 0) {
+                LinearGradient(
+                    colors: [Color.black.opacity(0.45), Color.clear],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 140)
+
+                Spacer()
+
+                LinearGradient(
+                    colors: [Color.clear, Color.black.opacity(0.65)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 240)
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+
             // MARK: Shutter Flash Effect
             if showShutterFlash {
                 Color.white
@@ -49,86 +73,188 @@ struct MainScreen: View {
                     .transition(.opacity)
             }
 
-            // MARK: Cupertino Camera Viewfinder Reticle
-            if frozenImage == nil && !aiManager.isAnalyzing {
+            // MARK: Organic Rounded Camera Viewfinder
+            if frozenImage == nil && !aiManager.isAnalyzing && !cameraManager.isProcessing {
                 ViewfinderCornerBrackets()
-                    .frame(width: 270, height: 270)
+                    .frame(width: 268, height: 268)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
 
-            // MARK: Top Navigation & Status Bar
-            VStack {
-                HStack {
-                    Button(action: { dismiss() }) {
+            // MARK: HUD Controls
+            VStack(spacing: 0) {
+                // Top Bar
+                HStack(spacing: 10) {
+                    Button(action: {
+                        HapticManager.shared.soft()
+                        cameraManager.stopSession()
+                        dismiss()
+                    }) {
                         Image(systemName: "xmark")
-                            .font(.title2)
+                            .font(.system(size: 16, weight: .bold))
                             .foregroundColor(.white)
-                            .padding()
-                            .background(Circle().fill(Color.black.opacity(0.5)))
+                            .frame(width: 42, height: 42)
+                            .background(.ultraThinMaterial)
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 1))
                     }
-                    .padding()
 
                     Spacer()
 
+                    if cameraManager.hasUltraWide && frozenImage == nil && !aiManager.isAnalyzing {
+                        Button(action: {
+                            HapticManager.shared.selectionChange()
+                            cameraManager.toggleLens()
+                        }) {
+                            Text(cameraManager.isUltraWide ? "0.5×" : "1×")
+                                .font(.system(size: 12, weight: .bold, design: .rounded))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(.ultraThinMaterial)
+                                .clipShape(Capsule())
+                                .overlay(Capsule().stroke(Color.white.opacity(0.18), lineWidth: 1))
+                        }
+                    }
+
                     if !hasLifetimePremium {
                         Text("\(freeScans) Scans Left")
-                            .font(.subheadline)
-                            .bold()
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 13)
+                            .padding(.vertical, 8)
                             .background(.ultraThinMaterial)
-                            .cornerRadius(20)
-                            .padding()
+                            .clipShape(Capsule())
+                            .overlay(Capsule().stroke(Color.white.opacity(0.18), lineWidth: 1))
                     } else {
                         Text("✦ Premium")
-                            .font(.subheadline)
-                            .bold()
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 13)
+                            .padding(.vertical, 8)
                             .background(.ultraThinMaterial)
-                            .cornerRadius(20)
-                            .padding()
+                            .clipShape(Capsule())
+                            .overlay(Capsule().stroke(Color.white.opacity(0.18), lineWidth: 1))
                     }
                 }
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
 
                 Spacer()
 
-                // MARK: Bottom Controls (Capture Button or Scanning Status Pill)
+                // Bottom Area: Analyzing Status OR 4-Card Mode Dock + Shutter Row
                 if aiManager.isAnalyzing || cameraManager.isProcessing {
-                    // Sleek Apple-style status capsule
                     HStack(spacing: 12) {
                         ProgressView()
                             .tint(.white)
-                        Text(aiManager.isAnalyzing ? "Analyzing nutrition..." : "Capturing...")
-                            .font(.system(size: 15, weight: .semibold))
+                        Text(aiManager.isAnalyzing ? "Analyzing meal..." : "Capturing...")
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .foregroundColor(.white)
                     }
                     .padding(.horizontal, 24)
                     .padding(.vertical, 14)
                     .background(.ultraThinMaterial)
                     .clipShape(Capsule())
-                    .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1))
+                    .overlay(Capsule().stroke(Color.white.opacity(0.18), lineWidth: 1))
                     .shadow(color: Color.black.opacity(0.25), radius: 10)
-                    .padding(.bottom, 36)
+                    .padding(.bottom, 42)
                     .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 } else if frozenImage == nil {
-                    Button(action: handleCapture) {
-                        ZStack {
-                            Circle()
-                                .strokeBorder(Color.white, lineWidth: 4)
-                                .frame(width: 76, height: 76)
-                            Circle()
-                                .fill(Color.white)
-                                .frame(width: 62, height: 62)
+                    VStack(spacing: 22) {
+                        // 4-Card Mode Dock
+                        HStack(spacing: 10) {
+                            ScannerModeCard(
+                                title: "Scan Food",
+                                icon: "viewfinder",
+                                isActive: true
+                            ) {
+                                HapticManager.shared.tap()
+                            }
+
+                            ScannerModeCard(
+                                title: "Barcode",
+                                icon: "barcode.viewfinder",
+                                isActive: false
+                            ) {
+                                switchToOtherMode {
+                                    NavigationCoordinator.shared.showBarcodeScanner = true
+                                }
+                            }
+
+                            ScannerModeCard(
+                                title: "Voice",
+                                icon: "mic.fill",
+                                isActive: false
+                            ) {
+                                switchToOtherMode {
+                                    NavigationCoordinator.shared.showVoiceLog = true
+                                }
+                            }
+
+                            PhotosPicker(selection: $selectedPhotoItem, matching: .images, photoLibrary: .shared()) {
+                                ScannerModeCardLabel(
+                                    title: "Gallery",
+                                    icon: "photo.on.rectangle",
+                                    isActive: false
+                                )
+                            }
+                            .buttonStyle(.plain)
                         }
+                        .padding(.horizontal, 20)
+
+                        // Shutter Row: Flash | Shutter | More Options
+                        HStack {
+                            Button(action: {
+                                HapticManager.shared.tap()
+                                cameraManager.toggleTorch()
+                            }) {
+                                Image(systemName: cameraManager.isTorchOn ? "bolt.fill" : "bolt.slash.fill")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundColor(cameraManager.isTorchOn ? Color(hex: "F5C842") : .white)
+                                    .frame(width: 48, height: 48)
+                                    .background(.ultraThinMaterial)
+                                    .clipShape(Circle())
+                                    .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 1))
+                            }
+
+                            Spacer()
+
+                            Button(action: handleCapture) {
+                                ZStack {
+                                    Circle()
+                                        .strokeBorder(Color.white, lineWidth: 3.5)
+                                        .frame(width: 76, height: 76)
+                                    Circle()
+                                        .fill(Color.white)
+                                        .frame(width: 62, height: 62)
+                                }
+                                .shadow(color: .black.opacity(0.25), radius: 10)
+                            }
+
+                            Spacer()
+
+                            Button(action: {
+                                HapticManager.shared.action()
+                                showActionMenu = true
+                            }) {
+                                Image(systemName: "square.grid.2x2")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundColor(.white)
+                                    .frame(width: 48, height: 48)
+                                    .background(.ultraThinMaterial)
+                                    .clipShape(Circle())
+                                    .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 1))
+                            }
+                        }
+                        .padding(.horizontal, 36)
                     }
-                    .padding(.bottom, 30)
+                    .padding(.bottom, 28)
                     .transition(.opacity)
                 }
             }
         }
         .onAppear {
+            aiManager.prewarmConnection()
             cameraManager.checkPermissionsAndStart()
             cameraManager.startSession()
         }
@@ -137,16 +263,41 @@ struct MainScreen: View {
         }
         .onChange(of: cameraManager.capturedImageData) { _, newData in
             if let data = newData {
-                // Freeze the frame immediately
-                if let uiImage = UIImage(data: data) {
+                if let uiImage = cameraManager.capturedPreviewImage ?? UIImage(data: data) {
                     withAnimation(.easeInOut(duration: 0.15)) {
                         frozenImage = uiImage
                     }
                 }
                 Task {
-                    await aiManager.analyzeImage(data)
+                    await aiManager.analyzeImage(data, alreadyOptimized: true)
                     cameraManager.capturedImageData = nil
+                    cameraManager.capturedPreviewImage = nil
                 }
+            }
+        }
+        .onChange(of: selectedPhotoItem) { _, newItem in
+            guard let newItem else { return }
+            if hasLifetimePremium || freeScans > 0 {
+                Task {
+                    if let data = try? await newItem.loadTransferable(type: Data.self) {
+                        if !hasLifetimePremium { freeScans -= 1 }
+                        if let uiImage = UIImage(data: data) {
+                            await MainActor.run {
+                                withAnimation(.easeInOut(duration: 0.15)) {
+                                    frozenImage = uiImage
+                                }
+                            }
+                        }
+                        await aiManager.analyzeImage(data, alreadyOptimized: false)
+                    }
+                    await MainActor.run {
+                        selectedPhotoItem = nil
+                    }
+                }
+            } else {
+                selectedPhotoItem = nil
+                showPaywall = true
+                SuperwallManager.shared.showPaywall()
             }
         }
         .onChange(of: aiManager.isAnalyzing) { _, isAnalyzing in
@@ -159,6 +310,43 @@ struct MainScreen: View {
                     showResults = true
                 }
             }
+        }
+        .sheet(isPresented: $showActionMenu) {
+            ActionMenu(
+                showCamera: Binding(
+                    get: { true },
+                    set: { _ in showActionMenu = false }
+                ),
+                showVoice: Binding(
+                    get: { false },
+                    set: { newVal in
+                        if newVal {
+                            showActionMenu = false
+                            switchToOtherMode { NavigationCoordinator.shared.showVoiceLog = true }
+                        }
+                    }
+                ),
+                showBarcode: Binding(
+                    get: { false },
+                    set: { newVal in
+                        if newVal {
+                            showActionMenu = false
+                            switchToOtherMode { NavigationCoordinator.shared.showBarcodeScanner = true }
+                        }
+                    }
+                ),
+                showText: Binding(
+                    get: { false },
+                    set: { newVal in
+                        if newVal {
+                            showActionMenu = false
+                            switchToOtherMode { NavigationCoordinator.shared.showQuickText = true }
+                        }
+                    }
+                ),
+                showResults: $showResults
+            )
+            .presentationDetents([.fraction(0.68), .large])
         }
         .sheet(isPresented: $showPaywall) {
             PaywallMockView()
@@ -180,11 +368,19 @@ struct MainScreen: View {
         }
     }
 
+    private func switchToOtherMode(_ openTarget: @escaping () -> Void) {
+        HapticManager.shared.selectionChange()
+        cameraManager.stopSession()
+        dismiss()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+            openTarget()
+        }
+    }
+
     private func handleCapture() {
         if hasLifetimePremium || freeScans > 0 {
             if !hasLifetimePremium { freeScans -= 1 }
-            
-            // Optical shutter flash
+
             withAnimation(.easeInOut(duration: 0.08)) {
                 showShutterFlash = true
             }
@@ -193,7 +389,7 @@ struct MainScreen: View {
                     showShutterFlash = false
                 }
             }
-            
+
             cameraManager.capturePhoto()
         } else {
             showPaywall = true
@@ -202,19 +398,68 @@ struct MainScreen: View {
     }
 }
 
+// MARK: - Scanner Mode Dock Cards
+
+private struct ScannerModeCard: View {
+    let title: String
+    let icon: String
+    let isActive: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ScannerModeCardLabel(title: title, icon: icon, isActive: isActive)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct ScannerModeCardLabel: View {
+    let title: String
+    let icon: String
+    let isActive: Bool
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 18, weight: .semibold))
+            Text(title)
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .lineLimit(1)
+        }
+        .foregroundColor(isActive ? Color(hex: "111113") : .white)
+        .frame(maxWidth: .infinity)
+        .frame(height: 68)
+        .background {
+            if isActive {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.white.opacity(0.94))
+            } else {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(.ultraThinMaterial)
+            }
+        }
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(isActive ? Color.white : Color.white.opacity(0.18), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+    }
+}
+
+// MARK: - Paywall Mock & Components
+
 struct PaywallMockView: View {
     @Environment(\.dismiss) var dismiss
-    @State private var selectedPlan: Int = 1 // 0 for Monthly, 1 for Yearly
+    @State private var selectedPlan: Int = 1
     
     var body: some View {
         ZStack(alignment: .bottom) {
-            // Dark gradient background
             LinearGradient(gradient: Gradient(colors: [Color(hex: "1A1A24"), Color.black]), startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
             
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 32) {
-                    // Header
                     VStack(spacing: 12) {
                         Image(systemName: "sparkles")
                             .font(.system(size: 40))
@@ -229,7 +474,6 @@ struct PaywallMockView: View {
                             .padding(.horizontal, 20)
                     }
                     
-                    // Features List
                     VStack(alignment: .leading, spacing: 18) {
                         FeatureRow(text: "Unlimited AI Scans")
                         FeatureRow(text: "Verified Barcode Database")
@@ -237,9 +481,7 @@ struct PaywallMockView: View {
                     }
                     .padding(.horizontal, 30)
                     
-                    // Decoy Pricing Structure
                     VStack(spacing: 16) {
-                        // Monthly Plan
                         Button(action: { selectedPlan = 0 }) {
                             PricingTier(
                                 title: "Monthly",
@@ -249,7 +491,6 @@ struct PaywallMockView: View {
                             )
                         }
                         
-                        // Yearly Plan
                         Button(action: { selectedPlan = 1 }) {
                             PricingTier(
                                 title: "Yearly",
@@ -266,7 +507,6 @@ struct PaywallMockView: View {
                 }
             }
             
-            // Frictionless CTA (Sticky)
             VStack(spacing: 12) {
                 Button(action: { dismiss() }) {
                     Text("Start 3-Day Free Trial")
@@ -306,7 +546,7 @@ struct FeatureRow: View {
     var body: some View {
         HStack(spacing: 16) {
             Image(systemName: "checkmark.circle.fill")
-                .foregroundColor(Color(hex: "4CD964")) // Vibrant green
+                .foregroundColor(Color(hex: "4CD964"))
                 .font(.system(size: 22))
             Text(text)
                 .font(.system(size: 18, weight: .medium))
@@ -364,49 +604,56 @@ struct PricingTier: View {
     }
 }
 
-// MARK: - Viewfinder Corner Brackets
+// MARK: - Organic Rounded Viewfinder Corner Brackets
+
 struct ViewfinderCornerBrackets: View {
     var body: some View {
-        GeometryReader { geo in
-            let length: CGFloat = 22
-            let thickness: CGFloat = 2.0
-            let color = Color.white.opacity(0.85)
-            
-            ZStack {
-                // Top Left
-                Path { path in
-                    path.move(to: CGPoint(x: 0, y: length))
-                    path.addLine(to: CGPoint(x: 0, y: 0))
-                    path.addLine(to: CGPoint(x: length, y: 0))
-                }
-                .stroke(color, lineWidth: thickness)
-                
-                // Top Right
-                Path { path in
-                    path.move(to: CGPoint(x: geo.size.width - length, y: 0))
-                    path.addLine(to: CGPoint(x: geo.size.width, y: 0))
-                    path.addLine(to: CGPoint(x: geo.size.width, y: length))
-                }
-                .stroke(color, lineWidth: thickness)
-                
-                // Bottom Left
-                Path { path in
-                    path.move(to: CGPoint(x: 0, y: geo.size.height - length))
-                    path.addLine(to: CGPoint(x: 0, y: geo.size.height))
-                    path.addLine(to: CGPoint(x: length, y: geo.size.height))
-                }
-                .stroke(color, lineWidth: thickness)
-                
-                // Bottom Right
-                Path { path in
-                    path.move(to: CGPoint(x: geo.size.width - length, y: geo.size.height))
-                    path.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height))
-                    path.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height - length))
-                }
-                .stroke(color, lineWidth: thickness)
-            }
-        }
+        OrganicCornerArcs(armLength: 26, cornerRadius: 26)
+            .stroke(
+                Color.white.opacity(0.92),
+                style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round)
+            )
+            .shadow(color: Color.black.opacity(0.35), radius: 6)
     }
 }
 
+private struct OrganicCornerArcs: Shape {
+    let armLength: CGFloat
+    let cornerRadius: CGFloat
 
+    func path(in rect: CGRect) -> Path {
+        let r = min(cornerRadius, rect.width / 2, rect.height / 2)
+        let arm = armLength
+        var p = Path()
+
+        // Top Left
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY + r + arm))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r))
+        p.addArc(center: CGPoint(x: rect.minX + r, y: rect.minY + r),
+                 radius: r, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+        p.addLine(to: CGPoint(x: rect.minX + r + arm, y: rect.minY))
+
+        // Top Right
+        p.move(to: CGPoint(x: rect.maxX - r - arm, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX - r, y: rect.minY))
+        p.addArc(center: CGPoint(x: rect.maxX - r, y: rect.minY + r),
+                 radius: r, startAngle: .degrees(270), endAngle: .degrees(0), clockwise: false)
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + r + arm))
+
+        // Bottom Right
+        p.move(to: CGPoint(x: rect.maxX, y: rect.maxY - r - arm))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
+        p.addArc(center: CGPoint(x: rect.maxX - r, y: rect.maxY - r),
+                 radius: r, startAngle: .degrees(0), endAngle: .degrees(90), clockwise: false)
+        p.addLine(to: CGPoint(x: rect.maxX - r - arm, y: rect.maxY))
+
+        // Bottom Left
+        p.move(to: CGPoint(x: rect.minX + r + arm, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX + r, y: rect.maxY))
+        p.addArc(center: CGPoint(x: rect.minX + r, y: rect.maxY - r),
+                 radius: r, startAngle: .degrees(90), endAngle: .degrees(180), clockwise: false)
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - r - arm))
+
+        return p
+    }
+}

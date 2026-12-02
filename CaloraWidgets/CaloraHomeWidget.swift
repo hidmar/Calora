@@ -4,10 +4,12 @@ import SwiftUI
 // MARK: - Unified Design Tokens
 
 fileprivate enum CaloraTheme {
-    static let canvasBackground = Color(hex: "0D0D0F")
-    static let protein = Color(hex: "FF7A7A") // Coral Red
-    static let carbs = Color(hex: "F5C842")   // Warm Amber
-    static let fat = Color(hex: "5EB8FF")     // Sky Blue
+    static let darkCanvas = Color(hex: "0D0D0F")
+    static let lightCanvas = Color.white
+    static let protein = Color(hex: "FF7A7A")
+    static let carbsDark = Color(hex: "F5C842")
+    static let carbsLight = Color(hex: "C99200")
+    static let fat = Color(hex: "5EB8FF")
 }
 
 fileprivate extension Color {
@@ -46,16 +48,16 @@ struct CaloraWidgetEntry: TimelineEntry {
     let carbsGoal: Int
     let fat: Int
     let fatGoal: Int
-    
+
     var caloriesRemaining: Int {
         max(0, calorieGoal - caloriesConsumed)
     }
-    
+
     var progress: Double {
         guard calorieGoal > 0 else { return 0 }
         return min(1.0, Double(caloriesConsumed) / Double(calorieGoal))
     }
-    
+
     static var placeholder: CaloraWidgetEntry {
         CaloraWidgetEntry(
             date: Date(),
@@ -73,22 +75,22 @@ struct CaloraWidgetEntry: TimelineEntry {
 
 struct CaloraTimelineProvider: TimelineProvider {
     typealias Entry = CaloraWidgetEntry
-    
+
     func placeholder(in context: Context) -> CaloraWidgetEntry {
         .placeholder
     }
-    
+
     func getSnapshot(in context: Context, completion: @escaping (CaloraWidgetEntry) -> Void) {
         completion(readLatestEntry())
     }
-    
+
     func getTimeline(in context: Context, completion: @escaping (Timeline<CaloraWidgetEntry>) -> Void) {
         let entry = readLatestEntry()
         let nextUpdate = Calendar.current.date(byAdding: .minute, value: 15, to: Date()) ?? Date().addingTimeInterval(900)
         let timeline = Timeline(entries: [entry], policy: .after(nextUpdate))
         completion(timeline)
     }
-    
+
     private func readLatestEntry() -> CaloraWidgetEntry {
         let snapshot = WidgetDataManager.readSnapshot()
         return CaloraWidgetEntry(
@@ -105,140 +107,234 @@ struct CaloraTimelineProvider: TimelineProvider {
     }
 }
 
+// MARK: - Brand Logo Badge
+
+private struct CaloraBrandHeader: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image("CaloraWidgetLogo")
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 18, height: 18)
+                .foregroundColor(colorScheme == .light ? Color(hex: "111113") : .white)
+
+            Text("Calora")
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .foregroundColor(colorScheme == .light ? Color(hex: "111113") : .white)
+        }
+    }
+}
+
+// MARK: - Small Widget
+
 struct CaloraSmallWidgetView: View {
     let entry: CaloraWidgetEntry
-    
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var primaryInk: Color { colorScheme == .light ? Color(hex: "111113") : .white }
+    private var secondaryInk: Color { colorScheme == .light ? Color.black.opacity(0.55) : Color.white.opacity(0.55) }
+    private var trackFill: Color { colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.10) }
+    private var carbsColor: Color { colorScheme == .light ? CaloraTheme.carbsLight : CaloraTheme.carbsDark }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Header
+            // Header row
             HStack {
-                HStack(spacing: 6) {
-                    Image("CaloraLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 16, height: 16)
-                    Text("CALORA")
-                        .font(.system(size: 11, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
-                        .tracking(0.5)
-                }
+                CaloraBrandHeader()
                 Spacer()
-                // Mini indicator ring
                 ZStack {
                     Circle()
-                        .stroke(Color.white.opacity(0.12), lineWidth: 3)
+                        .stroke(trackFill, lineWidth: 3.5)
                     Circle()
                         .trim(from: 0, to: entry.progress)
                         .stroke(
-                            CaloraTheme.carbs,
-                            style: StrokeStyle(lineWidth: 3, lineCap: .round)
+                            primaryInk,
+                            style: StrokeStyle(lineWidth: 3.5, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
                 }
-                .frame(width: 16, height: 16)
+                .frame(width: 22, height: 22)
             }
-            
-            Spacer()
-            
-            // Big calorie number
+
+            Spacer(minLength: 6)
+
+            // Calorie Readout
             VStack(alignment: .leading, spacing: 1) {
                 Text("\(entry.caloriesRemaining)")
-                    .font(.system(size: 30, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
-                Text("kcal remaining")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundColor(Color.white.opacity(0.6))
+                    .font(.system(size: 34, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(primaryInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+
+                Text("kcal left")
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundColor(secondaryInk)
             }
-            
-            Spacer()
-            
-            // 1-Tap AI Scanner Button Pill
-            HStack(spacing: 6) {
+
+            Spacer(minLength: 8)
+
+            // 3-Segment Macro Ratio Capsule
+            MacroRatioBar(
+                protein: entry.protein,
+                carbs: entry.carbs,
+                fat: entry.fat,
+                carbsColor: carbsColor,
+                trackFill: trackFill
+            )
+            .padding(.bottom, 10)
+
+            // 1-Tap AI Scanner Pill
+            HStack(spacing: 5) {
                 Image(systemName: "camera.viewfinder")
                     .font(.system(size: 11, weight: .semibold))
-                Text("AI Scan")
+                Text("Scan Meal")
                     .font(.system(size: 11, weight: .bold, design: .rounded))
             }
-            .foregroundColor(.black)
+            .foregroundColor(colorScheme == .light ? .white : Color(hex: "111113"))
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
-            .background(Color.white)
+            .padding(.vertical, 7)
+            .background(primaryInk)
             .clipShape(Capsule())
         }
-        .padding(14)
+        .padding(15)
         .widgetURL(URL(string: "calora://scan"))
     }
 }
 
+private struct MacroRatioBar: View {
+    let protein: Int
+    let carbs: Int
+    let fat: Int
+    let carbsColor: Color
+    let trackFill: Color
+
+    private var total: Int { protein + carbs + fat }
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            if total > 0 {
+                HStack(spacing: 2) {
+                    if protein > 0 {
+                        Capsule()
+                            .fill(CaloraTheme.protein)
+                            .frame(width: max(4, (w - 4) * CGFloat(protein) / CGFloat(total)))
+                    }
+                    if carbs > 0 {
+                        Capsule()
+                            .fill(carbsColor)
+                            .frame(width: max(4, (w - 4) * CGFloat(carbs) / CGFloat(total)))
+                    }
+                    if fat > 0 {
+                        Capsule()
+                            .fill(CaloraTheme.fat)
+                            .frame(width: max(4, (w - 4) * CGFloat(fat) / CGFloat(total)))
+                    }
+                }
+            } else {
+                Capsule()
+                    .fill(trackFill)
+            }
+        }
+        .frame(height: 5)
+    }
+}
+
+// MARK: - Medium Widget
+
 struct CaloraMediumWidgetView: View {
     let entry: CaloraWidgetEntry
-    
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var primaryInk: Color { colorScheme == .light ? Color(hex: "111113") : .white }
+    private var secondaryInk: Color { colorScheme == .light ? Color.black.opacity(0.55) : Color.white.opacity(0.55) }
+    private var trackFill: Color { colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.10) }
+    private var dividerColor: Color { colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.10) }
+    private var carbsColor: Color { colorScheme == .light ? CaloraTheme.carbsLight : CaloraTheme.carbsDark }
+
     var body: some View {
-        HStack(spacing: 16) {
-            // Left Column: Calories Ring & AI Scan Button
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Image("CaloraLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 16, height: 16)
-                    Text("CALORA")
-                        .font(.system(size: 11, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
-                        .tracking(0.5)
-                }
-                
-                VStack(alignment: .leading, spacing: 1) {
+        HStack(spacing: 14) {
+            // Left Column: Brand + Remaining Calories + Scan Meal CTA
+            VStack(alignment: .leading, spacing: 0) {
+                CaloraBrandHeader()
+
+                Spacer(minLength: 6)
+
+                VStack(alignment: .leading, spacing: 2) {
                     Text("\(entry.caloriesRemaining)")
-                        .font(.system(size: 28, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
-                    Text("kcal left of \(entry.calorieGoal)")
+                        .font(.system(size: 32, weight: .heavy, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(primaryInk)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+
+                    Text("left of \(entry.calorieGoal) kcal")
                         .font(.system(size: 11, weight: .medium, design: .rounded))
-                        .foregroundColor(Color.white.opacity(0.6))
+                        .foregroundColor(secondaryInk)
                 }
-                
-                Spacer(minLength: 0)
-                
+
+                // Thin overall calorie progress bar
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(trackFill)
+                        if entry.progress > 0 {
+                            Capsule()
+                                .fill(primaryInk)
+                                .frame(width: max(6, geo.size.width * entry.progress))
+                        }
+                    }
+                }
+                .frame(height: 5)
+                .padding(.top, 8)
+
+                Spacer(minLength: 8)
+
                 Link(destination: URL(string: "calora://scan")!) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 5) {
                         Image(systemName: "camera.viewfinder")
-                            .font(.system(size: 11, weight: .bold))
-                        Text("AI Food Scan")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text("Scan Meal")
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                     }
-                    .foregroundColor(.black)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.white)
+                    .foregroundColor(colorScheme == .light ? .white : Color(hex: "111113"))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 7)
+                    .background(primaryInk)
                     .clipShape(Capsule())
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            
-            Divider()
-                .background(Color.white.opacity(0.12))
-            
+
+            Rectangle()
+                .fill(dividerColor)
+                .frame(width: 1)
+                .padding(.vertical, 4)
+
             // Right Column: Macros Breakdown
-            VStack(alignment: .leading, spacing: 8) {
-                Text("TODAY'S MACROS")
+            VStack(alignment: .leading, spacing: 9) {
+                Text("MACROS")
                     .font(.system(size: 9, weight: .bold, design: .rounded))
-                    .foregroundColor(Color.white.opacity(0.45))
-                    .tracking(0.6)
-                
+                    .foregroundColor(secondaryInk)
+                    .tracking(0.8)
+
                 WidgetMacroRow(
                     name: "Protein",
                     current: entry.protein,
                     goal: entry.proteinGoal,
                     color: CaloraTheme.protein
                 )
-                
+
                 WidgetMacroRow(
                     name: "Carbs",
                     current: entry.carbs,
                     goal: entry.carbsGoal,
-                    color: CaloraTheme.carbs
+                    color: carbsColor
                 )
-                
+
                 WidgetMacroRow(
                     name: "Fat",
                     current: entry.fat,
@@ -248,7 +344,7 @@ struct CaloraMediumWidgetView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(14)
+        .padding(16)
         .widgetURL(URL(string: "calora://scan"))
     }
 }
@@ -258,68 +354,85 @@ struct WidgetMacroRow: View {
     let current: Int
     let goal: Int
     let color: Color
-    
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var primaryInk: Color { colorScheme == .light ? Color(hex: "111113") : .white }
+    private var secondaryInk: Color { colorScheme == .light ? Color.black.opacity(0.50) : Color.white.opacity(0.55) }
+    private var trackFill: Color { colorScheme == .light ? Color.black.opacity(0.08) : Color.white.opacity(0.10) }
+
     var progress: Double {
         guard goal > 0 else { return 0 }
         return min(1.0, Double(current) / Double(goal))
     }
-    
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
                 Text(name)
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(primaryInk)
                 Spacer()
-                Text("\(current)/\(goal)g")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundColor(Color.white.opacity(0.7))
+                HStack(spacing: 1) {
+                    Text("\(current)")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundColor(primaryInk)
+                    Text("/\(goal)g")
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundColor(secondaryInk)
+                }
+                .monospacedDigit()
             }
-            
+
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(Color.white.opacity(0.12))
-                        .frame(height: 5)
-                    Capsule()
-                        .fill(color)
-                        .frame(width: max(4, geo.size.width * progress), height: 5)
+                        .fill(trackFill)
+                    if current > 0 {
+                        Capsule()
+                            .fill(color)
+                            .frame(width: max(6, geo.size.width * progress))
+                    }
                 }
             }
-            .frame(height: 5)
+            .frame(height: 6)
         }
     }
 }
 
+// MARK: - Widget Configuration
+
 struct CaloraHomeWidget: Widget {
-    let kind: String = "com.hidegmark.Calora.HomeWidget"
-    
+    let kind: String = WidgetDataManager.widgetKind
+
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: CaloraTimelineProvider()) { entry in
-            if #available(iOS 17.0, *) {
-                CaloraWidgetEntryView(entry: entry)
-                    .containerBackground(CaloraTheme.canvasBackground, for: .widget)
-            } else {
-                CaloraWidgetEntryView(entry: entry)
-                    .background(CaloraTheme.canvasBackground)
-            }
+            CaloraWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Calora Nutrition")
         .description("Track your daily calories and macros at a glance, with 1-tap AI food scanning.")
         .supportedFamilies([.systemSmall, .systemMedium])
+        .contentMarginsDisabled()
     }
 }
 
 struct CaloraWidgetEntryView: View {
     @Environment(\.widgetFamily) var family
+    @Environment(\.colorScheme) private var colorScheme
     let entry: CaloraWidgetEntry
-    
+
+    private var canvasBg: Color {
+        colorScheme == .light ? CaloraTheme.lightCanvas : CaloraTheme.darkCanvas
+    }
+
     var body: some View {
-        switch family {
-        case .systemMedium:
-            CaloraMediumWidgetView(entry: entry)
-        default:
-            CaloraSmallWidgetView(entry: entry)
+        Group {
+            switch family {
+            case .systemMedium:
+                CaloraMediumWidgetView(entry: entry)
+            default:
+                CaloraSmallWidgetView(entry: entry)
+            }
         }
+        .containerBackground(canvasBg, for: .widget)
     }
 }

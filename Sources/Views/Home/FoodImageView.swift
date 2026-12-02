@@ -7,6 +7,7 @@ struct FoodImageView: View {
     var width: CGFloat? = nil
     var height: CGFloat? = nil
     var showPlaceholder: Bool = true
+    @Environment(\.colorScheme) private var colorScheme
     
     var body: some View {
         Group {
@@ -106,7 +107,7 @@ struct FoodImageView: View {
         if let w = width, let h = height, w <= 120 {
             // Compact thumbnail placeholder for rows
             ZStack {
-                Color(hex: "1A1A1E")
+                colorScheme == .light ? Color(uiColor: .tertiarySystemFill) : Color(hex: "1A1A1E")
                 Text(foodEmoji(for: mealName ?? ""))
                     .font(.system(size: w * 0.45))
             }

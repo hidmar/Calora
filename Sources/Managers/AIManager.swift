@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import CryptoKit
+import ImageIO
 
 // MARK: - Custom Error Types
 
@@ -55,19 +56,39 @@ final class AIManager: @unchecked Sendable {
     // and correction queries). Capacity: 50 entries; no disk persistence.
     private let responseCache = NSCache<NSString, CachedFoodLog>()
 
-    // Dedicated URLSession with production-tuned timeouts:
-    // 45s request timeout gives ample time over cellular without cutting off active processing.
-    // waitsForConnectivity = false ensures immediate feedback if offline instead of a frozen hang.
-    private let session: URLSession = {
+    // Dedicated URLSessions with fast failover:
+    // - primarySession: 10s request timeout so stalls on flash-lite fail over quickly.
+    // - fallbackSession: 30s request timeout for heavier fallback inference over cellular.
+    private let primarySession: URLSession = {
         let cfg = URLSessionConfiguration.default
-        cfg.timeoutIntervalForRequest  = 45
-        cfg.timeoutIntervalForResource = 60
+        cfg.timeoutIntervalForRequest  = 10
+        cfg.timeoutIntervalForResource = 15
+        cfg.waitsForConnectivity = false
+        return URLSession(configuration: cfg)
+    }()
+
+    private let fallbackSession: URLSession = {
+        let cfg = URLSessionConfiguration.default
+        cfg.timeoutIntervalForRequest  = 30
+        cfg.timeoutIntervalForResource = 45
         cfg.waitsForConnectivity = false
         return URLSession(configuration: cfg)
     }()
 
     private init() {
         responseCache.countLimit = 50
+    }
+
+    /// Pre-establishes DNS/TCP/TLS with Gemini while the user frames their meal.
+    func prewarmConnection() {
+        guard let url = URL(string: "https://generativelanguage.googleapis.com") else { return }
+        let session = primarySession
+        Task.detached(priority: .utility) {
+            var req = URLRequest(url: url)
+            req.httpMethod = "HEAD"
+            req.timeoutInterval = 5
+            _ = try? await session.data(for: req)
+        }
     }
 
     // MARK: - Cache helpers
@@ -172,10 +193,11 @@ final class AIManager: @unchecked Sendable {
 
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
+        let activeSession = (model == primaryModel) ? primarySession : fallbackSession
         let responseData: Data
         let response: URLResponse
         do {
-            (responseData, response) = try await session.data(for: request)
+            (responseData, response) = try await activeSession.data(for: request)
         } catch let urlError as URLError {
             print("[AIManager] Network error on \(model): \(urlError.localizedDescription) (code: \(urlError.code.rawValue))")
             if urlError.code == .timedOut {
@@ -252,13 +274,19 @@ final class AIManager: @unchecked Sendable {
 
         for attempt in 0..<maxRetries {
             if attempt > 0 {
-                print("[AIManager] Retrying cascade in 1s (attempt \(attempt + 1)/\(maxRetries))…")
-                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                print("[AIManager] Retrying cascade in 0.3s (attempt \(attempt + 1)/\(maxRetries))…")
+                try? await Task.sleep(nanoseconds: 300_000_000)
             }
 
             // 1. Try Primary Model (Ultra-fast flash-lite)
             do {
                 return try await fetchFromGemini(prompt: prompt, imageData: imageData, model: primaryModel)
+            } catch let aiErr as AIError {
+                if case .apiError(let code, _) = aiErr, (400..<500).contains(code) {
+                    throw aiErr
+                }
+                print("[AIManager] Primary model '\(primaryModel)' failed: \(aiErr.localizedDescription). Cascading to '\(fallbackModel)'…")
+                lastError = aiErr
             } catch {
                 print("[AIManager] Primary model '\(primaryModel)' failed: \(error.localizedDescription). Cascading to '\(fallbackModel)'…")
                 lastError = error
@@ -267,6 +295,12 @@ final class AIManager: @unchecked Sendable {
             // 2. Cascade immediately to Fallback Model
             do {
                 return try await fetchFromGemini(prompt: prompt, imageData: imageData, model: fallbackModel)
+            } catch let aiErr as AIError {
+                if case .apiError(let code, _) = aiErr, (400..<500).contains(code) {
+                    throw aiErr
+                }
+                print("[AIManager] Fallback model '\(fallbackModel)' failed: \(aiErr.localizedDescription)")
+                lastError = aiErr
             } catch {
                 print("[AIManager] Fallback model '\(fallbackModel)' failed: \(error.localizedDescription)")
                 lastError = error
@@ -277,54 +311,40 @@ final class AIManager: @unchecked Sendable {
         throw lastError
     }
 
-    // MARK: - Shared prompt builder
+    // MARK: - Shared prompt builders
 
-    private var nutritionPrompt: String {
+    private var visionPrompt: String {
         """
-        Return ONLY a raw JSON object (no markdown, no backticks) with keys:
-        - name: String (Meal title)
-        - calories: Int (Total calories)
-        - protein: Int (Total protein grams)
-        - carbs: Int (Total carbs grams)
-        - fat: Int (Total fat grams)
-        - totalWeightGrams: Int (Estimated total meal weight in grams)
-        - healthScore: Int (1-10 rating)
-        - scaleReference: String (Reference calibration cue used, e.g. "Calibrated via standard plate rim (~26cm)" or "Calibrated via utensil perspective")
-        - satietyScore: Int (1-10 fullness index based on protein, fiber, and energy density)
-        - energyDuration: String (e.g. "Sustained ~3.5 - 4.5 hrs" or "Steady ~3 hrs")
-        - glycemicImpact: String (e.g. "Low Glucose Spike", "Steady", "Moderate Rise")
-        - coachTip: String (A warm, casual 1-2 sentence iMessage from a personal trainer/nutritionist praising a strong nutritional point and suggesting one positive, friendly tip, e.g. "Solid protein hit here! Next time toss in a spoonful of chia seeds for extra fiber and you're golden. 💪". Sound like a supportive coach texting their client, never clinical or robotic)
-        - ingredients: Array of objects with keys:
-            - name: String
-            - amount: Double (weight or quantity)
-            - unit: String (e.g. "g", "ml", "tbsp", "piece")
-            - calories: Int
-            - protein: Int (grams)
-            - carbs: Int (grams)
-            - fat: Int (grams)
-            - box2d: Array of 4 numbers [ymin, xmin, ymax, xmax] on a 0 to 1000 scale identifying the item's location on the plate
-        - sugar: Int (grams)
-        - fiber: Int (grams)
-        - sodium: Int (milligrams)
-
+        Return ONLY raw JSON (no markdown):
+        {"name":String,"calories":Int,"protein":Int,"carbs":Int,"fat":Int,"totalWeightGrams":Int,"healthScore":Int(1-10),"satietyScore":Int(1-10),"energyDuration":String(e.g."Sustained ~4 hrs"),"glycemicImpact":String(e.g."Low Glucose Spike"|"Steady"|"Moderate Rise"),"coachTip":String,"ingredients":[{"name":String,"amount":Double,"unit":String,"calories":Int,"protein":Int,"carbs":Int,"fat":Int,"box2d":[ymin,xmin,ymax,xmax]}],"sugar":Int,"fiber":Int,"sodium":Int}
         Rules:
-        - Volumetric scale calibration: Detect reference objects in view (standard 10-inch plate rim, utensils ~18-20cm, cup, or hands) to accurately estimate volume, density, and gram weight of each ingredient.
-        - Segment every distinct food item on the plate and provide realistic bounding boxes and exact gram amounts for each.
-        - Coach tip must be encouraging, positive, and suggest an actionable healthy improvement.
+        - Use plate rims (~26cm), utensils, or hands for volumetric portion & gram estimation.
+        - Segment distinct plate items with 0..1000 box2d coordinates and accurate grams.
+        - coachTip: warm 1-2 sentence iMessage from a personal trainer praising one strength and giving one friendly tip.
+        """
+    }
+
+    private var textPrompt: String {
+        """
+        Return ONLY raw JSON (no markdown):
+        {"name":String,"calories":Int,"protein":Int,"carbs":Int,"fat":Int,"totalWeightGrams":Int,"healthScore":Int(1-10),"satietyScore":Int(1-10),"energyDuration":String(e.g."Sustained ~4 hrs"),"glycemicImpact":String(e.g."Low Glucose Spike"|"Steady"|"Moderate Rise"),"coachTip":String,"ingredients":[{"name":String,"amount":Double,"unit":String,"calories":Int,"protein":Int,"carbs":Int,"fat":Int}],"sugar":Int,"fiber":Int,"sodium":Int}
+        Rules:
+        - Itemize ingredients with realistic gram amounts and macros matching the totals.
+        - coachTip: warm 1-2 sentence iMessage from a personal trainer praising one strength and giving one friendly tip.
         """
     }
 
     // MARK: - Public API
 
-    func analyzeImage(_ data: Data) async {
+    func analyzeImage(_ data: Data, alreadyOptimized: Bool = false) async {
         await MainActor.run {
             self.isAnalyzing = true
             self.analysisError = nil
             self.currentResult = nil
         }
 
-        let compressedData = compressImage(data)
-        let prompt = "Analyze this food image. \(nutritionPrompt)"
+        let compressedData = alreadyOptimized ? data : compressImage(data)
+        let prompt = "Analyze this food image. \(visionPrompt)"
 
         // Cache image analysis by prompt + image hash
         let cachePrompt = prompt + (SHA256.hash(data: compressedData).map { String(format: "%02x", $0) }.joined())
@@ -386,7 +406,7 @@ final class AIManager: @unchecked Sendable {
             self.currentResult = nil
         }
 
-        let prompt = "Analyze this food description: \"\(mealDescription)\". \(nutritionPrompt)"
+        let prompt = "Analyze this food description: \"\(mealDescription)\". \(textPrompt)"
 
         if let cached = cachedLog(for: prompt) {
             print("[AIManager] Cache hit for text – skipping API call.")
@@ -457,7 +477,7 @@ final class AIManager: @unchecked Sendable {
         "\(note)"
 
         Update all values accurately according to this adjustment (recalculate totals, ingredients with exact grams, calories, protein, carbs, fat, satiety score, energy duration, glycemic impact, and coach tip).
-        \(nutritionPrompt)
+        \(textPrompt)
         """
 
         do {
@@ -499,7 +519,7 @@ final class AIManager: @unchecked Sendable {
         The user originally logged a meal called "\(existingLog.name)" with these ingredients: \(ingredientList).
         The user says: "\(correction)".
         Please re-analyze the corrected meal and return updated nutrition data.
-        \(nutritionPrompt)
+        \(textPrompt)
         """
 
         if let cached = cachedLog(for: prompt) {
@@ -564,26 +584,20 @@ final class AIManager: @unchecked Sendable {
 
     private func compressImage(_ data: Data) -> Data {
         #if canImport(UIKit)
-        guard let image = UIImage(data: data) else { return data }
-
-        // 768 px cap + 50 % JPEG quality: plenty of visual detail for Gemini vision,
-        // producing a compact ~70KB payload for near-instant upload even on LTE.
-        let maxSize: CGFloat = 768
-        let size = image.size
-        let ratio = max(size.width, size.height) / maxSize
-
-        let targetImage: UIImage
-        if ratio <= 1.0 {
-            targetImage = image
-        } else {
-            let newSize = CGSize(width: (size.width / ratio).rounded(), height: (size.height / ratio).rounded())
-            let renderer = UIGraphicsImageRenderer(size: newSize)
-            targetImage = renderer.image { _ in
-                image.draw(in: CGRect(origin: .zero, size: newSize))
-            }
+        let sourceOptions: [CFString: Any] = [kCGImageSourceShouldCache: false]
+        guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions as CFDictionary) else {
+            return data
         }
-
-        return targetImage.jpegData(compressionQuality: 0.50) ?? data
+        let thumbnailOptions: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 640,
+            kCGImageSourceShouldCacheImmediately: true
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions as CFDictionary) else {
+            return data
+        }
+        return UIImage(cgImage: cgImage).jpegData(compressionQuality: 0.55) ?? data
         #else
         return data
         #endif
@@ -647,8 +661,9 @@ final class AIManager: @unchecked Sendable {
             guard let httpBody = try? JSONSerialization.data(withJSONObject: body) else { continue }
             request.httpBody = httpBody
 
+            let activeSession = (model == primaryModel) ? primarySession : fallbackSession
             do {
-                let (responseData, response) = try await session.data(for: request)
+                let (responseData, response) = try await activeSession.data(for: request)
                 guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
                     continue
                 }
